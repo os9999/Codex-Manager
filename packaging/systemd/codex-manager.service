@@ -1,0 +1,17 @@
+[Unit]
+Description=Codex Manager maintenance service (user)
+Documentation=file:///usr/lib/codex-manager/README.md
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/codex-manager-service run
+Restart=on-failure
+RestartSec=15
+Nice=10
+TimeoutStopSec=20
+NoNewPrivileges=yes
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,8 @@
+[Unit]
+Description=Codex Manager scheduled wake trigger (user)
+Documentation=file:///usr/lib/codex-manager/README.md
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/codex-manager-trigger
+NoNewPrivileges=yes

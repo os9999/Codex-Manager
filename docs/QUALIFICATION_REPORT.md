@@ -1,0 +1,230 @@
+# Codex Manager — Final Qualification Report
+
+**Version:** 1.0.0
+**Repository:** `/home/os911/Projects/Codex-Manager` (branch `main`)
+**Packaging:** `dist/codex-manager_1.0.0_all.deb`
+**Package SHA-256:** `a449914451554324d0d1ac9c4385e72ae8ec60268211a5dc0ef2b244597f69e4`
+**Commit:** `fc67554bcc8e31f95242ef65f7ebb88b3de23c56` (tag `v1.0.0`)
+**Platform:** Ubuntu 26.10, Python 3.14.8, PySide6 6.12.1 (QtSvg/QtCharts/Fusion verified)
+**Codex executable:** `/usr/lib/chatgpt/resources/codex` (codex-cli 0.178.0-alpha.5)
+
+---
+
+## 1. Status
+
+Codex Manager is complete at P0–P7 and production-quality: a native PySide6 desktop
+client with ten workspaces, a shared Python management engine, SQLite state/history,
+native Codex App Server protocol integration, a systemd user service + timer,
+Ubuntu notifications, a standard Debian package, user-local install/uninstall, and
+an automated test suite (66 tests, all passing).
+
+It is **read-only by default** (Monitor Only) and never performs model inference
+unless benchmarking is explicitly enabled and authorized. Live inference
+qualification is currently **blocked** by an exhausted ChatGPT allowance
+(`usedPercent: 100`, `ordinaryUsageAllowed: false`); read-only metadata
+qualification was performed successfully.
+
+---
+
+## 2. Repository contents
+
+```
+pyproject.toml              setuptools packaging + console scripts
+README.md                   user-local install / usage / safety docs
+LICENSE                     MIT
+src/codex_manager/          shared engine + PySide6 GUI (10 workspaces)
+  __init__.py  __main__.py  trigger.py
+  cli.py       service.py   engine.py   policy.py   catalog.py
+  transactions.py  backup.py  db.py   settings.py   paths.py
+  codex_env.py   protocol.py  usage.py  redaction.py  toml_edit.py  benchmark.py
+  notifications.py  util.py  resources/benchmark_cases.json
+  gui/           app.py  icons.py  theme.py  formatting.py  widgets.py  charts.py  dialogs.py
+  gui/pages/     overview catalog profiles subagents usage optimization updates
+                 recovery activity settings
+tests/                    66 unittest cases (helpers + test_core, test_catalog_policy,
+                          test_db, test_service, test_cli, test_gui)
+packaging/
+  debian/copyright
+  desktop/codex-manager.desktop
+  icons/codex-manager.svg + codex-manager-256.png
+  systemd/codex-manager.service  codex-manager.timer  codex-manager-trigger.service
+scripts/
+  build_deb.sh  install_user_local.sh  uninstall_user_local.sh
+docs/
+  adr/0001-architecture.md
+  evidence/screenshots/   12 screenshots (10 light + 2 dark)
+```
+
+Ten workspaces: Overview, Model Catalog, Profiles, Subagents, Usage Intelligence,
+Optimization, Updates & Migration, Backups & Recovery, Activity Log, Settings.
+
+---
+
+## 3. Native capabilities (verified read-only against live Codex)
+
+Via `codex app-server --listen stdio://` (stdio JSON-RPC, `initialize` +
+`clientInfo`/`capabilities`, `initialized` notification):
+
+| Method | Status | Evidence |
+|---|---|---|
+| `model/list` (pagination, includeHidden) | supported | 13 models, complete, authoritative, fresh |
+| `account/rateLimits/read` | supported | plus plan, primary 100%/300min, secondary 90%/10080min |
+| `account/usage/read` | supported | measured lifetime/daily tokens, no per-model attribution |
+| `account/read` | supported | auth type + plan only (PII stripped) |
+| `configRequirements/read` | supported | requirements present |
+| `mcpServerStatus/list` | supported | 6 servers: codex-security, codex_app, codex_apps, cua_repl, node_repl, terminalx |
+
+`check-now` (live, read-only, no inference): `status=ok`, 3.3 s, catalog
+complete/authoritative/fresh, usage OK, `ordinaryUsageAllowed=false`, no errors.
+
+---
+
+## 4. Modes & safety behavior
+
+* **Monitor Only** (default): detects and recommends, never writes config. Apply disabled.
+* **Automatic Maintenance**: applies only validated official upgrades + reasoning-effort
+  repairs, each with a verified backup and automatic rollback on failure.
+* **Adaptive Optimization**: compatibility maintenance plus benchmark-backed role
+  changes only when adaptive auto-apply + measured samples thresholds are met.
+* **Auto-apply gate**: requires a complete, fresh, live, authoritative catalog.
+  Cached/incomplete/failed metadata never triggers automatic changes.
+* **Confirmed removal**: only from a complete live `model/list` vs a prior authoritative
+  baseline; never from cached/incomplete data.
+* Benchmarking: off by default, requires `benchmark_enabled` + `benchmark_authorized`,
+  daily run + token caps, `codex exec --ephemeral --ignore-user-config --sandbox
+  read-only`, never retried when exhausted.
+
+---
+
+## 5. Tests
+
+**66 unittest tests, all passing** (`python -m unittest discover -s tests`, offscreen
+QT platform for GUI tests):
+
+| Module | Cases |
+|---|---|
+| test_core | redaction, TOML comment/layout preservation, verified backup create/verify/corrupt/restore, transactional apply/rollback/failure-injection, prune |
+| test_catalog_policy | catalog normalization/freshness/failure taxonomy/comparison/removal safety, policy upgrades/repairs/role optimization, eligibility matrix, build_plan, validate_proposed_config |
+| test_db | schema v1→v2 migration, integrity check, meta/events/catalog/usage/recommendation/backup/transaction/service-run rows, pruning |
+| test_service | service bounded loop, heartbeat, SIGUSR1 trigger, fake notifier, settings validation |
+| test_cli | backup create/list/verify/prune, status JSON shape, parser dispatch |
+| test_gui | offscreen MainWindow, all 10 workspaces render, theme toggle, screenshot capture |
+
+No test touches `~/.codex`, starts a real `codex app-server`, or invokes inference.
+
+---
+
+## 6. Integrity / auth / MCP checks
+
+* Database `PRAGMA integrity_check`: `ok`.
+* `codex-manager status` reports `db_integrity: ok`, catalog complete/authoritative/fresh.
+* MCP status: 6 servers enumerated (names/status/tool counts only; no schemas/secrets persisted).
+* Auth: `account/read` reduced to auth type + plan; e-mail/account IDs never stored.
+* Diagnostics export: fully redacted, no PII/credential leaks detected (scan for
+  `sk-`, `ghp_`, e-mails, account IDs, `secret-credit`, auth tokens — none).
+* `notify-send` best-effort desktop notifications; degrades gracefully if absent.
+
+---
+
+## 7. Backup / rollback results
+
+**Transactional apply + rollback drill (isolated temp Codex home — never live config):**
+* Applied official upgrade `gpt-old → gpt-6-luna @ high` transactionally (verified
+  backup first, atomic write, post-write validation).
+* Transaction verified (`verify_transaction`: ok).
+* Rolled back: config restored byte-for-byte to original; rollback idempotent.
+* Safety backup retained; backup verified (SHA-256 + manifest signature).
+* Credential files (`auth.json`, `credentials.json`) excluded from backups.
+* Tampered backup manifest/file detected; verification fails and DB status updated.
+* Transaction conflict on stale base SHA; path-escape and symlink-target writes refused.
+* Rollback refuses to overwrite newer manual edits.
+
+---
+
+## 8. Resource usage
+
+* `.venv` (PySide6): ~694 MB (project-local, not part of installed app).
+* Installed `.deb`: ~115 KB; installed payload ~764 KB.
+* Service: ~1.5 MB RSS, single task, no network listener.
+* Backup: 1 managed file (~500 bytes) in smoke baseline; retention prune to 50 backups /
+  90 days by default.
+* All file writes atomic (temp + fsync + rename); directories mode 0700, files 0600.
+
+---
+
+## 9. Usage evidence (measured, not estimated)
+
+Rate limits and usage are measured directly from `account/rateLimits/read` and
+`account/usage/read`:
+* Plan: plus; `ordinaryUsageAllowed: false`.
+* Primary window 100% used / 300 min; secondary 90% / 10080 min.
+* Per-model token attribution: unavailable from the protocol, not estimated.
+* No forecasts fabricated; active benchmarking disabled.
+
+---
+
+## 10. Screenshots (offscreen, `QT_QPA_PLATFORM=offscreen`)
+
+`docs/evidence/screenshots/` — 12 PNGs:
+
+Light (10): overview, catalog, profiles, subagents, usage, optimization, updates,
+recovery, activity, settings.
+Dark (2 representative): overview, settings.
+
+Captured against live read-only metadata (no config writes). A `format_datetime`
+epoch-int display bug was found during capture and fixed.
+
+---
+
+## 11. Limitations
+
+* Live inference / benchmark execution cannot be qualified while the ChatGPT
+  allowance is exhausted (`usedPercent: 100`, `ordinaryUsageAllowed: false`).
+  Re-enable benchmarking only after allowance reset, via Settings, with explicit
+  authorization.
+* The GUI requires PySide6 (QtWidgets + QtSvg); the user-local installer validates
+  the interpreter and falls back to the project `.venv`.
+* `systemd --user` is required for the background service/timer; units are installed
+  but not started if unavailable.
+* The `.deb` declares `Depends: python3-pyside6.qtwidgets, python3-pyside6.qtsvg,
+  libnotify-bin`; user-local install bundles its own interpreter and does not need
+  system packages.
+* Uninstall preserves `~/.local/share/codex-manager` (settings, history, backups)
+  unless `--purge-data` is passed.
+
+---
+
+## 12. Operate / update / uninstall instructions
+
+### Operate
+```
+codex-manager gui                  # desktop app (ten workspaces)
+codex-manager check-now --json     # one read-only metadata check
+codex-manager status               # app/service/catalog status
+codex-manager diagnostics FILE.json# redacted diagnostic bundle
+codex-manager recommendations      # list pending recommendations
+codex-manager apply <id>           # transactionally apply a recommendation
+codex-manager transactions list|show|verify|rollback <id>
+codex-manager backup create|verify|list|restore|prune
+```
+
+### Update
+```
+./scripts/build_deb.sh                      # rebuild dist/codex-manager_1.0.0_all.deb
+./scripts/install_user_local.sh --deb dist/codex-manager_<ver>_all.deb
+# then: systemctl --user restart codex-manager.service codex-manager.timer
+```
+
+### Uninstall
+```
+./scripts/uninstall_user_local.sh           # removes Codex Manager files only
+./scripts/uninstall_user_local.sh --purge-data  # also remove app data/backups
+# Codex (~/.codex, executable, credentials) is never touched.
+```
+
+Service/timer (user, no root):
+```
+systemctl --user enable --now codex-manager.service codex-manager.timer
+systemctl --user status codex-manager.service
+systemctl --user list-timers codex-manager.timer
+```

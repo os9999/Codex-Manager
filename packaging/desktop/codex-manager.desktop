@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Codex Manager
+GenericName=Codex Environment Manager
+Comment=Monitor, optimize and maintain your local Codex configuration and usage
+Exec=codex-manager gui
+Icon=codex-manager
+Terminal=false
+Categories=Development;Utility;
+StartupNotify=true
+StartupWMClass=codex-manager
+Keywords=Codex;ChatGPT;AI;Configuration;Maintenance;Usage;Backups;

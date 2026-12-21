@@ -1,0 +1,20 @@
+[
+  {
+    "id": "arithmetic-chain",
+    "role_category": "lightweight_mechanical",
+    "prompt": "Compute (37 * 19) + 48. Return only the final integer with no explanation, punctuation, or code fences.",
+    "verify_regex": "^\\s*751\\s*$"
+  },
+  {
+    "id": "json-extraction",
+    "role_category": "research_exploration",
+    "prompt": "Extract the two requested values from this text: 'Release 4.2 shipped on 2026-03-14 with 19 fixes.' Return only compact JSON of the form {\"version\":\"...\",\"fixes\":0} with no code fences or explanation.",
+    "verify_regex": "^\\s*\\{\\s*\"version\"\\s*:\\s*\"4\\.2\"\\s*,\\s*\"fixes\"\\s*:\\s*19\\s*\\}\\s*$"
+  },
+  {
+    "id": "bug-localization",
+    "role_category": "debugging",
+    "prompt": "A Python function is: def average(xs): return sum(xs) / len(xs). It raises ZeroDivisionError for an empty list. State only the exception name it should raise for an empty list instead: ValueError or TypeError. Return only that single word.",
+    "verify_regex": "^\\s*ValueError\\s*$"
+  }
+]

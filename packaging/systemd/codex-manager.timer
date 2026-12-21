@@ -1,0 +1,14 @@
+[Unit]
+Description=Codex Manager periodic maintenance timer (user)
+Documentation=file:///usr/lib/codex-manager/README.md
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=15min
+AccuracySec=1min
+RandomizedDelaySec=30s
+Persistent=true
+Unit=codex-manager-trigger.service
+
+[Install]
+WantedBy=timers.target
