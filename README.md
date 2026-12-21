@@ -52,9 +52,63 @@ Same subscription, equivalent task complexity and quality. This is the target �
 
 ## What exists today
 
-The current release provides the **management infrastructure**: ten workspaces, verified backups, transactional config edits with rollback, usage monitoring, native catalog tracking, and a background service — all without touching your credentials or requiring sudo.
+The current release provides the **management infrastructure**: eleven workspaces, verified backups, transactional config edits with rollback, usage monitoring, native catalog tracking, and a background service — all without touching your credentials or requiring sudo.
 
 **The automatic optimization engine** (intelligent per-task model selection, subagent delegation, context optimization, and closed-loop efficiency measurement) is the next phase of development — not yet demonstrated.
+
+## Screenshots
+
+All screenshots captured from the real desktop session (Ubuntu, GNOME/Wayland).
+
+### Overview
+Environment health, maintenance posture, and measured allowance at a glance.
+
+<img src="docs/manual/screenshots/overview-light.png" alt="Overview workspace — light mode" width="700"/>
+
+### Model Catalog
+Model IDs, display names, availability status, reasoning levels, modalities, official upgrades, and service tiers.
+
+<img src="docs/manual/screenshots/catalog-light.png" alt="Model Catalog workspace — light mode" width="700"/>
+
+### Usage Intelligence
+Measured rate-limit windows, daily token usage buckets, summary counters, and evidence/limitations.
+
+<img src="docs/manual/screenshots/usage-light.png" alt="Usage Intelligence workspace — light mode" width="700"/>
+
+### Optimization
+Recommendations table with current vs proposed values, risk levels, status, and full evidence details.
+
+<img src="docs/manual/screenshots/optimization-light.png" alt="Optimization workspace — light mode" width="700"/>
+
+### Settings
+Maintenance mode, automatic policy thresholds, benchmark authorization, notifications, retention, and theme.
+
+<img src="docs/manual/screenshots/settings-light.png" alt="Settings workspace — light mode" width="700"/>
+
+<details>
+<summary>Dark mode screenshots</summary>
+
+### Overview (dark)
+
+<img src="docs/manual/screenshots/overview-dark.png" alt="Overview workspace — dark mode" width="700"/>
+
+### Model Catalog (dark)
+
+<img src="docs/manual/screenshots/catalog-dark.png" alt="Model Catalog workspace — dark mode" width="700"/>
+
+### Usage Intelligence (dark)
+
+<img src="docs/manual/screenshots/usage-dark.png" alt="Usage Intelligence workspace — dark mode" width="700"/>
+
+### Optimization (dark)
+
+<img src="docs/manual/screenshots/optimization-dark.png" alt="Optimization workspace — dark mode" width="700"/>
+
+### Settings (dark)
+
+<img src="docs/manual/screenshots/settings-dark.png" alt="Settings workspace — dark mode" width="700"/>
+
+</details>
 
 ## Installation (user-local, no sudo)
 
