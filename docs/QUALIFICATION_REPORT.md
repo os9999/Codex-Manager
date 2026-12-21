@@ -24,6 +24,14 @@ qualification is currently **blocked** by an exhausted ChatGPT allowance
 (`usedPercent: 100`, `ordinaryUsageAllowed: false`); read-only metadata
 qualification was performed successfully.
 
+**Important:** The optimization engine — automatic per-task model selection,
+subagent delegation, context optimization, and closed-loop efficiency measurement
+that would demonstrably get more completed work per ChatGPT Plus allowance — is
+**not yet built**. The current release provides the management infrastructure
+(workspace GUI, verified backups, transactional edits, usage monitoring, catalog
+tracking) but not the optimization layer that fulfills the product's stated purpose
+of maximizing completed work per subscription dollar.
+
 ---
 
 ## 2. Repository contents
@@ -32,17 +40,18 @@ qualification was performed successfully.
 pyproject.toml              setuptools packaging + console scripts
 README.md                   user-local install / usage / safety docs
 LICENSE                     MIT
-src/codex_manager/          shared engine + PySide6 GUI (10 workspaces)
-  __init__.py  __main__.py  trigger.py
+src/codex_manager/          shared engine + PySide6 GUI (11 workspaces)
+  __init__.py  __main__.py  trigger.py  help_content.py
   cli.py       service.py   engine.py   policy.py   catalog.py
   transactions.py  backup.py  db.py   settings.py   paths.py
   codex_env.py   protocol.py  usage.py  redaction.py  toml_edit.py  benchmark.py
   notifications.py  util.py  resources/benchmark_cases.json
-  gui/           app.py  icons.py  theme.py  formatting.py  widgets.py  charts.py  dialogs.py
+  gui/           app.py  icons.py  theme.py  formatting.py  widgets.py  charts.py  dialogs.py tooltips.py
   gui/pages/     overview catalog profiles subagents usage optimization updates
                  recovery activity settings
-tests/                    67 unittest cases (helpers + test_core, test_catalog_policy,
-                          test_db, test_service, test_cli, test_gui)
+tests/                    98 unittest cases (helpers + test_core, test_catalog_policy,
+                          test_db, test_service, test_cli, test_gui, test_gui_regression,
+                          test_help_content, test_help_page, test_tooltips_coverage)
 packaging/
   debian/copyright
   desktop/codex-manager.desktop
@@ -52,7 +61,8 @@ scripts/
   build_deb.sh  install_user_local.sh  uninstall_user_local.sh
 docs/
   adr/0001-architecture.md
-  evidence/screenshots/   12 screenshots (10 light + 2 dark)
+  evidence/screenshots/   22 screenshots (11 light + 11 dark)
+  manual/index.html  codex-manager-manual.pdf  manual/screenshots/
 ```
 
 Ten workspaces: Overview, Model Catalog, Profiles, Subagents, Usage Intelligence,
@@ -98,7 +108,7 @@ complete/authoritative/fresh, usage OK, `ordinaryUsageAllowed=false`, no errors.
 
 ## 5. Tests
 
-**66 unittest tests, all passing** (`python -m unittest discover -s tests`, offscreen
+**98 unittest tests, all passing** (`python -m unittest discover -s tests`, offscreen
 QT platform for GUI tests):
 
 | Module | Cases |
@@ -108,8 +118,12 @@ QT platform for GUI tests):
 | test_db | schema v1→v2 migration, integrity check, meta/events/catalog/usage/recommendation/backup/transaction/service-run rows, pruning |
 | test_service | service bounded loop, heartbeat, SIGUSR1 trigger, fake notifier, settings validation |
 | test_cli | backup create/list/verify/prune, status JSON shape, parser dispatch |
-| test_gui | offscreen MainWindow, all 10 workspaces render, theme toggle, screenshot capture |
+| test_gui | offscreen MainWindow, all 11 workspaces render, theme toggle, screenshot capture |
 | test_gui_regression | populated catalog (13 models) and activity tables, all workspaces light + dark, navigation, refresh, filtering, selection, theme switching, GUI/service version compatibility |
+| test_help_content | documentation completeness, settings reference coverage, coverage matrix, optimization formula, distinctions |
+| test_help_page | help page rendering, article navigation, search filtering, manual links |
+| test_tooltips_coverage | registry completeness, tooltip text and help topic linkage, widget wiring |
+| test_graphical_refinements | light/dark rendering, window resizing, keyboard navigation (F1), scrollable content, disabled-control tooltips, empty state |
 
 No test touches `~/.codex`, starts a real `codex app-server`, or invokes inference.
 
@@ -192,6 +206,42 @@ epoch-int display bug was found during capture and fixed.
   system packages.
 * Uninstall preserves `~/.local/share/codex-manager` (settings, history, backups)
   unless `--purge-data` is passed.
+
+## 11.8 Optimization gap / roadmap
+
+**The optimization engine is not yet built.**
+
+The current release provides management infrastructure (workspace GUI, verified
+backups, transactional edits, usage monitoring, catalog tracking) but does **not**
+yet deliver the product's stated purpose: getting more completed work per ChatGPT
+Plus subscription allowance through intelligent model selection, subagent delegation,
+context optimization, and deterministic execution.
+
+The `10 → 20 completed tasks` objective is illustrative, not demonstrated. The
+architecture describes the intended product, not verified current runtime
+capabilities.
+
+**To fulfill the stated purpose, the following must be built:**
+
+* **Task classification** — distinguish mechanical (use conventional tools),
+  routine (economical model/subagent), and complex (powerful model, full
+  reasoning) tasks before execution
+* **Per-task model/effort selection** — route each task to the appropriate model
+  and reasoning level automatically, without user intervention
+* **Subagent delegation** — delegate simpler tasks to less resource-intensive
+  models automatically
+* **Context optimization** — reduce unnecessary context consumption and repeated
+  file reading
+* **Deterministic execution** — use conventional software tools instead of AI
+  wherever practical
+* **Closed-loop measurement** — track completed/verified tasks vs. allowance
+  consumed and automatically apply settings that improve the ratio
+* **Quality preservation** — ensure optimization never sacrifices correctness,
+  completeness or reliability
+
+Some capabilities may also depend on what Codex natively supports via its
+App Server protocol. No live inference qualification has been performed (and
+cannot be, while the ChatGPT allowance is exhausted).
 
 ## 11.5 Corrections in v1.0.2
 
