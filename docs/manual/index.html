@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codex Manager 1.1.0 — User Manual</title>
+<style>
+  @page { size: A4; margin: 2cm; }
+  body { font-family: "Noto Sans", "Ubuntu", "DejaVu Sans", sans-serif; font-size: 13px; color: #182234; line-height: 1.5; }
+  h1, h2, h3, h4 { font-weight: 700; color: #2559D8; }
+  h1 { font-size: 26px; border-bottom: 2px solid #2559D8; padding-bottom: 6px; }
+  h2 { font-size: 20px; }
+  h3 { font-size: 16px; }
+  h4 { font-size: 14px; }
+  p { margin: 6px 0; }
+  .cover { text-align: center; padding-top: 18%; }
+  .cover h1 { font-size: 40px; }
+  .cover .version { font-size: 18px; color: #5F6C84; margin-top: 10px; }
+  .toc { max-width: 900px; margin: 0 auto; }
+  .toc h2 { border-bottom: 1px solid #e1e7f0; }
+  .cat { margin-bottom: 18px; }
+  .cat h3 { color: #182234; border-bottom: 1px solid #e1e7f0; padding-bottom: 4px; }
+  .cat ul { list-style: none; padding: 0; margin: 6px 0 0 0; }
+  .cat li { margin: 3px 0; }
+  .article { margin-bottom: 30px; page-break-inside: avoid; }
+  .article h2 { border-bottom: 1px solid #e1e7f0; padding-bottom: 4px; }
+  .lead { font-style: italic; color: #5F6C84; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th { background: #eaf0ff; color: #2559D8; text-align: left; padding: 6px 10px; }
+  td { padding: 6px 10px; border-bottom: 1px solid #e1e7f0; vertical-align: top; }
+  .card { background: #f7f9fc; border: 1px solid #e1e7f0; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .card h3 { margin-top: 0; color: #2559D8; }
+  .note { font-size: 12px; color: #5F6C84; }
+  .missing { color: #9a5a06; font-style: italic; }
+  .workspace { margin: 16px 0; page-break-inside: avoid; }
+  .workspace h3 { color: #2559D8; }
+  .seealso { font-size: 12px; color: #64708A; }
+  .seealso a { color: #2559D8; text-decoration: none; }
+  .seealso a:hover { text-decoration: underline; }
+  @media print {
+    .no-print { display: none; }
+    body { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Codex Manager</h1>
+  <div class="version">User Manual · Version 1.1.0</div>
+  <p style="margin-top: 30px; font-size: 15px; color: #5F6C84;">
+    Native desktop manager for monitoring and maintaining the local Codex (ChatGPT desktop CLI) environment.<br>
+    Read-only by default · transactional edits with verified backup and rollback · no model inference unless explicitly authorized.
+  </p>
+</div>
+
+<h2>Table of Contents</h2>
+<div class="toc">
+
+        <div class="cat">
+          <h3>Getting Started</h3>
+          <ul><li><a href="#getting-started">Getting Started with Codex Manager</a></li><li><a href="#installation">Installation</a></li></ul>
+        </div>
+        
+        <div class="cat">
+          <h3>Everyday Operation</h3>
+          <ul><li><a href="#check-now">Check Now</a></li><li><a href="#maintenance-modes">Maintenance Modes</a></li><li><a href="#optimization">Optimization</a></li><li><a href="#diagnostics">Redacted Diagnostics</a></li><li><a href="#service">Background Service and Timer</a></li></ul>
+        </div>
+        
+        <div class="cat">
+          <h3>Configuration Management</h3>
+          <ul><li><a href="#profiles">Profiles</a></li><li><a href="#subagents">Subagents</a></li></ul>
+        </div>
+        
+        <div class="cat">
+          <h3>Usage Intelligence</h3>
+          <ul><li><a href="#usage-intelligence">Usage Intelligence</a></li><li><a href="#benchmarking">Optional Active Benchmarking</a></li></ul>
+        </div>
+        
+        <div class="cat">
+          <h3>Updates &amp; Migration</h3>
+          <ul><li><a href="#updates-migration">Updates &amp; Migration</a></li></ul>
+        </div>
+        
+        <div class="cat">
+          <h3>Backups &amp; Recovery</h3>
+          <ul><li><a href="#backups-recovery">Backups &amp; Recovery</a></li></ul>
+        </div>
+        
+        <div class="cat">
+          <h3>Activity Log</h3>
+          <ul><li><a href="#activity-log">Activity Log</a></li></ul>
+        </div>
+        
+        <div class="cat">
+          <h3>Settings Reference</h3>
+          <ul><li><a href="#settings-reference">Settings Reference</a></li></ul>
+        </div>
+        
+        <div class="cat">
+          <h3>Troubleshooting &amp; FAQs</h3>
+          <ul><li><a href="#troubleshooting">Troubleshooting &amp; FAQs</a></li><li><a href="#glossary">Technical Glossary</a></li></ul>
+        </div>
+        
+</div>
+
+<h2>Workspaces (Illustrated)</h2>
+
+        <div class="workspace">
+          <h3>Overview</h3>
+          <p class="missing">(screenshot not available: overview light)</p>
+          <p class="missing">(screenshot not available: overview dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Model Catalog</h3>
+          <p class="missing">(screenshot not available: catalog light)</p>
+          <p class="missing">(screenshot not available: catalog dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Profiles</h3>
+          <p class="missing">(screenshot not available: profiles light)</p>
+          <p class="missing">(screenshot not available: profiles dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Subagents</h3>
+          <p class="missing">(screenshot not available: subagents light)</p>
+          <p class="missing">(screenshot not available: subagents dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Usage Intelligence</h3>
+          <p class="missing">(screenshot not available: usage light)</p>
+          <p class="missing">(screenshot not available: usage dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Optimization</h3>
+          <p class="missing">(screenshot not available: optimization light)</p>
+          <p class="missing">(screenshot not available: optimization dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Updates &amp; Migration</h3>
+          <p class="missing">(screenshot not available: updates light)</p>
+          <p class="missing">(screenshot not available: updates dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Backups &amp; Recovery</h3>
+          <p class="missing">(screenshot not available: recovery light)</p>
+          <p class="missing">(screenshot not available: recovery dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Activity Log</h3>
+          <p class="missing">(screenshot not available: activity light)</p>
+          <p class="missing">(screenshot not available: activity dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Settings</h3>
+          <p class="missing">(screenshot not available: settings light)</p>
+          <p class="missing">(screenshot not available: settings dark)</p>
+        </div>
+        
+        <div class="workspace">
+          <h3>Help &amp; Documentation</h3>
+          <p class="missing">(screenshot not available: help light)</p>
+          <p class="missing">(screenshot not available: help dark)</p>
+        </div>
+        
+
+<h2>Settings Reference</h2>
+<table>
+  <thead>
+    <tr><th>Setting</th><th>Purpose</th><th>Default</th><th>Range</th><th>Units</th><th>Recommended</th></tr>
+  </thead>
+  <tbody>
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Maintenance mode</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Controls whether checks may modify Codex configuration.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">monitor_only</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Keep Monitor Only until you have reviewed recommendations.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Monitoring interval</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">How often the background service runs a metadata check.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">60</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">5–10080 minutes</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">minutes</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">60 minutes is suitable for most users.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Catalog freshness limit</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">How recently the catalog must have been fetched to count as fresh.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">1440</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">5–43200 minutes</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">minutes</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">1440 minutes (24 hours).</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Apply validated official upgrades automatically</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Allow automatic confirmed-removal replacements with official mappings.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">True</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">On once you trust the catalog source.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Repair unsupported reasoning effort / verbosity automatically</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Allow automatic repair of invalid reasoning levels and verbosity values.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">True</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">On.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Auto-apply benchmark-backed role optimization</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Allow automatic role-assignment changes based on measured benchmarks.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">False</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Off until you have measured evidence and have reviewed the scoring formula.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Minimum benchmark samples</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Fewer samples are ignored for role scoring.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">6</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">1–1000</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">samples</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">6.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Minimum quality gain</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">A candidate must improve quality by at least this (or improve efficiency by 0.15) to be recommended.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">0.05</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">0.0–1.0</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">quality points</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">0.05.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Quality priority weight</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Weight of measured quality in the role score.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">80</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">0–100</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">80.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Usage/efficiency priority weight</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Weight of measured efficiency in the role score.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">40</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">0–100</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">40.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Enable desktop notifications</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Send best-effort notifications via notify-send.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">True</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">On.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Notify when new catalog changes or recommendations are detected</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Alert the user when a check finds new catalog changes or pending recommendations.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">True</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">On.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Notify when a check is degraded or fails</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Alert the user when a metadata check finishes degraded or errors.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">True</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">On.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Notify when changes are applied automatically</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Alert the user when an automatic transaction applies configuration changes.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">True</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">On.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Enable active benchmark runner</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Gateway for the optional active benchmark runner; still requires separate authorization.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">False</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Off unless you plan to benchmark.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Authorize bounded benchmark inference against my ChatGPT allowance</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Authorize bounded benchmark inference against your existing ChatGPT allowance; never retries an exhausted allowance.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">False</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Off unless you explicitly intend to benchmark and have allowance.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Daily run cap</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Maximum benchmark runs per day, enforced before and after each call.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">3</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">0–100</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">runs/day</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">3.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Daily token budget</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Maximum benchmark tokens per day, enforced before and after each call.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">20000</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">0–10,000,000</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">tokens/day</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">20,000.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Automatically prune old backups and history</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Automatically prune old backups and history during checks (newest and safety backups protected).</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">True</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">On.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Keep at least (backups)</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Minimum number of backups to retain.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">50</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">1–10000</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">backups</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">50.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Backup max age</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Maximum age in days for retained backups.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">90</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">1–36500</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">days</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">90.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Keep usage snapshots</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Maximum age in days for retained usage snapshots.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">180</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">1–36500</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">days</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">180.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Keep activity events</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Maximum age in days for retained activity events.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">365</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">1–36500</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">days</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">365.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Theme</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Application appearance: system, light or dark.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">system</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">system.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Codex executable override</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Optional path to the Codex CLI; blank for automatic discovery.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">filesystem path</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Leave blank unless automatic discovery fails.</td>
+            </tr>
+            
+            <tr>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"><strong>Role model overrides</strong></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Per-role-category preferred model and reasoning effort used as a reference in role optimization.</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0; font-family: monospace;">{}</td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;"></td>
+              <td style="padding:6px 10px; border-bottom:1px solid #e1e7f0;">Leave empty unless you have a specific role-to-model preference.</td>
+            </tr>
+            </tbody>
+</table>
+
+
+    <div class="card">
+      <h3>Role-optimization scoring formula (measured, not estimated)</h3>
+      <p>Role optimization compares measured samples for the current model/effort against measured candidates within the same role category and recommends a change only when a candidate clears every gate below.</p>
+      <h4>Steps</h4><ol><li>Cost proxy per (model, effort): credits per 1e6 when credits are present and positive, else tokens per 1000 when tokens are positive, else duration minutes per 60000.</li><li>Efficiency = 1 / (1 + cost_value / max_cost) across the role&#x27;s candidates.</li><li>Score = (quality_priority × avg_quality + usage_priority × efficiency) / (quality_priority + usage_priority).</li></ol>
+      <h4>Gates (all must pass)</h4><ul><li>Both current and candidate must have at least adaptive_min_samples measured samples.</li><li>Candidate average quality must be within 0.02 of current (quality_ok).</li><li>Candidate must improve quality by at least adaptive_min_quality_gain OR improve efficiency by at least 0.15.</li><li>Candidate score must exceed current score by more than 0.01.</li><li>The candidate must be available in the live catalog, not hidden, and support the candidate effort level.</li></ul>
+      <p class="note">With zero measured samples, role optimization has no evidence and recommends nothing. The formula never fabricates quality scores, usage attribution or savings estimates.</p>
+    </div>
+    
+<div class="card"><h3>Commonly Confused Distinctions</h3><ul><li><strong>Catalog default model vs configured primary model:</strong> The catalog default model is the model Codex marks ``isDefault`` in its ``model/list`` response. The configured primary model is the ``model`` value in your ``config.toml`` (or profile/agent overlay). They can differ; Codex Manager reports both and never assumes the catalog default should be your configured model.</li><li><strong>Supported service tier vs active service tier:</strong> Supported service tiers are the tiers a model lists in the catalog. The active service tier is the ``service_tier`` value configured in your config.toml (or overlay). A configured tier that a model does not support is flagged for review, not silently changed.</li><li><strong>Token consumption vs subscription allowance consumption:</strong> Token consumption is a measured usage total from ``account/usage/read``. Subscription allowance consumption is the rate-limit used-percent from ``account/rateLimits/read``. They are different signals from different endpoints and are never equated.</li><li><strong>Parsed configuration vs verified runtime behavior:</strong> Parsed configuration is what Codex Manager reads from your TOML files (structure only). Verified runtime behavior is what Codex reports through its app-server. The tool validates edits against the catalog but does not observe live inference behavior.</li><li><strong>Configured subagent delegation vs observed execution:</strong> Configured delegation is the model/effort in your ``[agents]`` table or agent overlay. Observed execution (which model actually ran a turn) is not reported by the Codex protocol and is never estimated by Codex Manager.</li><li><strong>Monitor Only vs automatic maintenance vs adaptive optimization:</strong> Monitor Only never writes. Automatic Maintenance writes only validated low-risk compatibility repairs. Adaptive Optimization adds benchmark-backed role changes when authorized and evidenced. Each is strictly more permissive than the last; none runs inference by itself.</li><li><strong>Model migration vs application software updates:</strong> Model migration is replacing one Codex model with another according to catalog metadata. Application software updates are updates to the Codex CLI binary itself, which Codex Manager does not download or install; it only reports the installed version.</li><li><strong>Relative optimization weights vs percentages:</strong> Quality priority (default 80) and usage priority (default 40) are relative weights in a weighted score, not percentages of anything. Their ratio, not their absolute values, drives the score.</li></ul></div>
+
+<h2>Help Articles</h2>
+
+        <div class="article" id="getting-started">
+          <h2>Getting Started with Codex Manager</h2>
+          <p class="lead">Codex Manager is a native Ubuntu desktop application that monitors and maintains your local Codex (ChatGPT desktop CLI) environment. It queries Codex through its native App Server protocol, never runs model inference unless you explicitly authorize optional benchmarking, and never modifies Codex configuration in Monitor Only mode.</p>
+          <h4>What Codex Manager does</h4><p>Queries the native Codex app-server (``codex app-server --listen stdio://``) for the model catalog, rate limits, usage, account metadata, MCP server status and configuration requirements. These are read-only metadata calls; they consume no model tokens.</p><p>Evaluates your ``config.toml``, profile layers and subagent overlays against the live, authoritative model catalog and produces evidence-backed recommendations (official upgrades, confirmed removals, reasoning-effort and verbosity repairs).</p><p>Applies changes only through verified, transactional backups with automatic rollback on any failure. Monitor Only never writes configuration.</p><p>Provides eleven workspaces: Overview, Model Catalog, Profiles, Subagents, Usage Intelligence, Optimization, Updates &amp; Migration, Backups &amp; Recovery, Activity Log, Settings and Help &amp; Documentation.</p><h4>First launch</h4><p>Install Codex Manager (see :help:`installation`) and open it from your application launcher or with ``codex-manager gui``.</p><p>The first run creates a verified baseline backup of your managed Codex files without changing anything, then opens the Overview workspace.</p><p>Run Check Now to query Codex&#x27;s native metadata and populate the catalog, rate limits and usage views.</p><p>Review any recommendations in the Optimization workspace before switching out of Monitor Only.</p>
+          <p class="seealso">See also: <a href="#installation">Installation</a>, <a href="#maintenance-modes">Maintenance Modes</a>, <a href="#check-now">Check Now</a></p>
+        </div>
+        
+        <div class="article" id="installation">
+          <h2>Installation</h2>
+          <p class="lead">Codex Manager installs for the current user without ``sudo``. It never touches ``~/.codex``, the Codex executable, credentials or unrelated projects.</p>
+          <h4>Install from the Debian package</h4><p>Build the package: ``./scripts/build_deb.sh`` produces ``dist/codex-manager_&lt;version&gt;_all.deb``.</p><p>Install for the current user: ``./scripts/install_user_local.sh --deb dist/codex-manager_&lt;version&gt;_all.deb``.</p><p>The installer extracts application code under ``~/.local/share/codex-manager-app``, creates a dedicated, user-local Python runtime with PySide6 (so the app does not depend on a development virtualenv), installs launchers to ``~/.local/bin``, user systemd units to ``~/.config/systemd/user``, and a desktop entry to ``~/.local/share/applications``.</p><h4>Launch and verify</h4><p>Open the app: ``codex-manager gui`` or click the Codex Manager icon in your application launcher.</p><p>Check the service: ``codex-manager status`` shows mode, catalog, service state and database integrity.</p><p>Run a metadata check: ``codex-manager check-now --json``.</p><h4>Uninstall</h4><p>``./scripts/uninstall_user_local.sh`` removes only Codex Manager&#x27;s own launchers, units, desktop entry and code. Application data (settings, history, verified backups) under ``~/.local/share/codex-manager`` is preserved unless you pass ``--purge-data``.</p>
+          <p class="seealso">See also: <a href="#settings-reference">Settings Reference</a>, <a href="#service">Background Service and Timer</a></p>
+        </div>
+        
+        <div class="article" id="check-now">
+          <h2>Check Now</h2>
+          <p class="lead">Check Now is the one-off metadata pass that queries Codex&#x27;s native app-server, evaluates the configuration against policy, records recommendations and, in automatic modes, applies validated changes.</p>
+          <h4>What it does</h4><p>Starts a short-lived ``codex app-server`` over stdio with your existing ChatGPT authentication (no credentials are read or copied).</p><p>Calls read-only methods: ``model/list`` (with pagination and includeHidden), ``account/rateLimits/read``, ``account/usage/read``, ``account/read``, ``configRequirements/read`` and ``mcpServerStatus/list``.</p><p>Compares the live catalog against the previous authoritative catalog to confirm model removals only; cached or incomplete catalogs never trigger removal or replacement.</p><p>Records a service run, usage snapshot and any recommendations in the local SQLite database.</p><h4>Run it</h4><p>Desktop: open any workspace and click Check Now in the top bar, or press F1 for help.</p><p>Command line: ``codex-manager check-now --json``.</p><p>A check takes a few seconds and never invokes model inference.</p>
+          <p class="seealso">See also: <a href="#maintenance-modes">Maintenance Modes</a>, <a href="#optimization">Optimization</a></p>
+        </div>
+        
+        <div class="article" id="maintenance-modes">
+          <h2>Maintenance Modes</h2>
+          <p class="lead">Codex Manager has three modes that control how much authority checks have. The default is Monitor Only, which never modifies configuration.</p>
+          <h4>Monitor Only (default)</h4><p>Detects changes and produces recommendations only.</p><p>Never modifies ``config.toml``, profiles, subagents or ``AGENTS.md``.</p><p>Apply is disabled in the Optimization workspace.</p><p>Use this mode while you are learning the tool or until you have reviewed its recommendations.</p><h4>Automatic Maintenance</h4><p>Applies only validated, low-risk compatibility repairs: confirmed-removal model replacements with official mappings, and unsupported reasoning-effort / verbosity repairs.</p><p>Each change creates a verified backup first and is applied atomically with automatic rollback on failure.</p><p>Role optimization (benchmark-backed changes) is not applied.</p><h4>Adaptive Optimization</h4><p>Includes Automatic Maintenance repairs plus benchmark-backed role-assignment changes.</p><p>Role changes apply only when adaptive auto-apply is enabled, measured samples meet the minimum, and the quality/usage thresholds are satisfied.</p><p>Active benchmarking remains disabled unless separately enabled and authorized; it is never triggered automatically.</p><h4>Switching modes</h4><p>Change mode in the Settings or Optimization workspace. Switching away from Monitor Only shows a confirmation dialog.</p><p>Changes are logged as settings events.</p>
+          <p class="seealso">See also: <a href="#optimization">Optimization</a>, <a href="#benchmarking">Optional Active Benchmarking</a></p>
+        </div>
+        
+        <div class="article" id="optimization">
+          <h2>Optimization</h2>
+          <p class="lead">The Optimization workspace lists evidence-backed recommendations and lets you apply them transactionally. Monitor Only never edits configuration; Apply is disabled there.</p>
+          <h4>Recommendation kinds</h4><p>Official model upgrade — a hidden/deprecated model with an official upgrade target present in the live catalog.</p><p>Removed model upgrade — a confirmed-removed model with an official upgrade target.</p><p>Reasoning effort repair — an assigned reasoning effort not supported by the model, repaired to the nearest supported level.</p><p>Verbosity repair — an invalid verbosity reset to ``low``.</p><p>Role optimization — a measured, benchmark-backed reassignment for a role category (Adaptive Optimization only).</p><p>Manual model review — a model not in the live catalog with no validated replacement; no change is proposed automatically.</p><h4>Applying a recommendation</h4><p>Select one or more pending recommendations in the table.</p><p>Click Apply selected. A verified backup is created first, files are validated before and after atomic writes, and any failure triggers automatic rollback.</p><p>Apply is disabled in Monitor Only and for items with no validated proposal.</p><h4>Reviewing a recommendation</h4><p>Select a row to see its full rationale: current vs proposed values, risk level, and the evidence stored with it (catalog source, checked-at timestamp, authoritative flag, measured samples and scores where applicable).</p><p>Recommendations are re-evaluated on every Check Now; stale items are superseded safely and never applied against outdated configuration.</p>
+          <p class="seealso">See also: <a href="#maintenance-modes">Maintenance Modes</a>, <a href="#settings-reference">Settings Reference</a></p>
+        </div>
+        
+        <div class="article" id="profiles">
+          <h2>Profiles</h2>
+          <p class="lead">Profiles are reusable layer files (``&lt;name&gt;.config.toml``) applied on top of the base configuration when you pass ``--profile &lt;name&gt;`` to Codex. Codex Manager lets you view and edit them transactionally.</p>
+          <h4>What is shown</h4><p>The base configuration (``config.toml`` top-level model, reasoning effort, verbosity, service tier).</p><p>Each profile layer with its model, reasoning effort, verbosity, service tier, role category and file.</p><p>Parse status: invalid TOML cannot be edited safely and is flagged Invalid.</p><h4>Editing</h4><p>Double-click a profile row, or select it and click Edit, to open the target editor.</p><p>Edits are validated against the live catalog, create a verified backup, and are applied atomically with rollback on failure.</p><p>Comments, formatting and unknown TOML fields outside the edited value are preserved byte-for-byte.</p>
+          <p class="seealso">See also: <a href="#subagents">Subagents</a>, <a href="#settings-reference">Settings Reference</a></p>
+        </div>
+        
+        <div class="article" id="subagents">
+          <h2>Subagents</h2>
+          <p class="lead">Subagents are custom role workers defined in ``agents/&lt;name&gt;.toml``. Codex Manager shows their model, reasoning effort, verbosity, role category, description, instruction size and file, and lets you edit them transactionally.</p>
+          <h4>Defaults</h4><p>The ``[agents]`` table in ``config.toml`` governs subagent enablement, max concurrent threads and the default subagent model / reasoning effort.</p><p>Custom agents without their own model inherit the base model unless the ``[agents]`` defaults override them.</p><h4>Editing</h4><p>Double-click a subagent row, or select it and click Edit.</p><p>The developer instructions are never displayed or exported; only their size and configuration metadata are shown.</p><p>Edits follow the same verified backup + atomic apply + rollback path as all other changes.</p>
+          <p class="seealso">See also: <a href="#profiles">Profiles</a>, <a href="#settings-reference">Settings Reference</a></p>
+        </div>
+        
+        <div class="article" id="usage-intelligence">
+          <h2>Usage Intelligence</h2>
+          <p class="lead">Usage Intelligence shows measured allowance windows and token usage reported by Codex. All figures are measured from ``account/rateLimits/read`` and ``account/usage/read``; per-model attribution is not provided by the protocol and is never estimated or fabricated.</p>
+          <h4>Rate-limit windows</h4><p>Primary and secondary rolling windows show used percent, remaining percent, window duration and the server-reported reset time, converted to a local countdown.</p><p>Utilization is measured directly; the countdown is derived from the server ``resetsAt`` timestamp and the local clock.</p><h4>Token usage</h4><p>Lifetime tokens, peak daily tokens, longest running turn and streak counters come from ``account/usage/read``.</p><p>Daily token buckets are charted; missing dates are not interpolated.</p><p>Per-model attribution, spend forecasts and future allowance projections are unavailable and are never fabricated.</p><h4>Allowance exhaustion</h4><p>When the server reports ``ordinaryUsageAllowed: false``, ordinary inference is exhausted or restricted. Codex Manager never retries exhausted allowance and never runs inference automatically.</p><p>Do not authorize optional benchmarking while allowance is exhausted.</p>
+          <p class="seealso">See also: <a href="#settings-reference">Settings Reference</a>, <a href="#benchmarking">Optional Active Benchmarking</a></p>
+        </div>
+        
+        <div class="article" id="updates-migration">
+          <h2>Updates &amp; Migration</h2>
+          <p class="lead">Updates &amp; Migration checks every managed target against the live catalog and shows official upgrade paths reported by Codex. Migration notes are shown exactly as Codex provides them; they are never generated or embellished.</p>
+          <h4>Compatibility table</h4><p>Each target (base config, profile, subagent default, agent) is shown with its model, reasoning effort, availability (available / deprecated / hidden / unknown / unavailable / removed) and a catalog note.</p><p>Availability reflects the live catalog only; cached data never confirms removal.</p><h4>Official upgrade paths</h4><p>Hidden/deprecated models that list an official upgrade target are listed with the upgrade target, retirement date and any migration note from Codex.</p><p>An automatic upgrade is proposed only when both the deprecated model and its target are present in the live authoritative catalog.</p><h4>What this is not</h4><p>Codex Manager does not download or install Codex binaries. It monitors catalog metadata and reports the Codex version you have installed.</p><p>It does not perform software updates of Codex itself.</p>
+          <p class="seealso">See also: <a href="#optimization">Optimization</a>, <a href="#catalog">catalog</a></p>
+        </div>
+        
+        <div class="article" id="backups-recovery">
+          <h2>Backups &amp; Recovery</h2>
+          <p class="lead">Every applied change creates a verified, SHA-256 integrity-protected backup of the managed Codex files it touches. You can inspect, verify, restore and roll back from this workspace.</p>
+          <h4>What is backed up</h4><p>Only managed text files: ``config.toml``, profile layers (``*.config.toml``), custom agents (``agents/*.toml``) and ``AGENTS.md``.</p><p>Credential stores (``auth.json``, ``credentials.json``), prompts, project source and unrelated files are never copied.</p><p>Backups are private copies; backups of symlinked files are refused.</p><h4>Verify and restore</h4><p>Verify a backup to confirm its manifest signature and every file&#x27;s SHA-256 still match.</p><p>Restore creates a safety backup of the current managed files first, then restores only the files recorded in the chosen backup.</p><h4>Rollback</h4><p>Every applied transaction has a redacted diff and can be rolled back from its verified backup.</p><p>Rollback is refused if any touched file changed after the transaction, protecting manual edits.</p><p>A failed transaction is rolled back automatically.</p>
+          <p class="seealso">See also: <a href="#settings-reference">Settings Reference</a>, <a href="#optimization">Optimization</a></p>
+        </div>
+        
+        <div class="article" id="activity-log">
+          <h2>Activity Log</h2>
+          <p class="lead">The Activity Log records every check, recommendation, transaction, notification and service event locally, with secrets and PII redacted at the storage boundary.</p>
+          <h4>What is recorded</h4><p>Check runs (status, catalog source, errors, duration).</p><p>Recommendations created, applied, rejected, deferred or superseded.</p><p>Transactions applied or rolled back, with backup references.</p><p>Backups created, verified, restored or pruned.</p><p>Service start/stop and heartbeat events.</p><p>Settings changes and maintenance-mode switches.</p><h4>Filtering and detail</h4><p>Filter by level (info, warning, error, critical), category and search text.</p><p>Select a row to inspect the full redacted detail and structured fields.</p><p>Workspace refresh failures are recorded here too, so a blank workspace always has an explanation in the log.</p>
+          <p class="seealso">See also: <a href="#settings-reference">Settings Reference</a>, <a href="#backups-recovery">Backups &amp; Recovery</a></p>
+        </div>
+        
+        <div class="article" id="diagnostics">
+          <h2>Redacted Diagnostics</h2>
+          <p class="lead">Export a redacted diagnostic bundle for support or troubleshooting. It contains no credentials, account identifiers, prompts or project source code.</p>
+          <h4>Contents</h4><p>Application version, schema version and database integrity.</p><p>Redacted settings (no secrets).</p><p>Installation summary (version, source, path — no secrets).</p><p>Configuration structure (file parse state, not file contents containing secrets).</p><p>Catalog summary (source, counts, changes — model IDs only, no credentials).</p><p>Usage snapshot (measured totals only).</p><p>MCP server names/status/tool counts only.</p><p>Redacted recommendations, transactions, backups and events.</p><h4>Export</h4><p>Desktop: Settings workspace → Export redacted diagnostics, or Activity Log → Export diagnostics.</p><p>Command line: ``codex-manager diagnostics ~/diagnostics.json``.</p>
+          <p class="seealso">See also: <a href="#activity-log">Activity Log</a>, <a href="#settings-reference">Settings Reference</a></p>
+        </div>
+        
+        <div class="article" id="settings-reference">
+          <h2>Settings Reference</h2>
+          <p class="lead">Every user-configurable setting, its purpose, default, permitted range, units, dependencies, practical consequences and recommended usage. Settings live in the application SQLite database, not in Codex&#x27;s config.</p>
+          <h4>Maintenance &amp; schedule</h4><p>**Maintenance mode** — ``monitor_only`` | ``automatic_maintenance`` | ``adaptive_optimization``. Default ``monitor_only``. Controls whether checks may modify configuration. Never switch away from Monitor Only until you have reviewed recommendations.</p><p>**Monitoring interval** — 5 to 10080 minutes, default 60, minutes. How often the background service runs a metadata check. Shorter intervals detect changes sooner but query metadata more frequently.</p><p>**Catalog freshness limit** — 5 to 43200 minutes, default 1440 (24 hours), minutes. How recently the catalog must have been fetched to count as fresh. Automatic changes require a complete, fresh, live, authoritative catalog.</p><h4>Automatic maintenance policy</h4><p>**Apply validated official upgrades automatically** — default on. In Automatic Maintenance or Adaptive Optimization, confirmed-removal replacements with official mappings may be applied without asking.</p><p>**Repair unsupported reasoning effort / verbosity automatically** — default on. Invalid reasoning levels or verbosity values are repaired to the nearest supported / ``low`` value.</p><p>**Auto-apply benchmark-backed role optimization** — default off. Requires Adaptive Optimization mode, adaptive auto-apply, measured samples at the minimum and a quality/usage win.</p><p>**Minimum benchmark samples** — 1 to 1000, default 6. Fewer samples are ignored for role scoring.</p><p>**Minimum quality gain** — 0.0 to 1.0, default 0.05. A candidate must improve quality by at least this (or improve efficiency by 0.15) to be recommended.</p><p>**Quality priority weight** — 0 to 100, default 80. Weight of measured quality in the role score.</p><p>**Usage/efficiency priority weight** — 0 to 100, default 40. Weight of measured efficiency in the role score.</p><h4>Desktop notifications</h4><p>**Enable desktop notifications** — default on. Best-effort via ``notify-send``; summaries never contain secrets or personal data.</p><p>**Notify when new catalog changes or recommendations are detected** — default on.</p><p>**Notify when a check is degraded or fails** — default on.</p><p>**Notify when changes are applied automatically** — default on.</p><h4>Active benchmarking (optional, disabled by default)</h4><p>**Enable active benchmark runner** — default off. Still requires separate authorization.</p><p>**I authorize bounded benchmark inference against my ChatGPT allowance** — default off. Required before any benchmark can run.</p><p>**Daily run cap** — 0 to 100, default 3 runs/day.</p><p>**Daily token budget** — 0 to 10,000,000 tokens, default 20,000 tokens/day.</p><p>Benchmarking uses the existing Codex login through ``codex exec --ephemeral --ignore-user-config --sandbox read-only`` in a temporary directory. It is disabled by default, never triggered by Check Now, maintenance, startup or tests, and never retries an exhausted allowance.</p><h4>Storage &amp; retention</h4><p>**Automatically prune old backups and history** — default on. The newest backups and safety backups are protected.</p><p>**Keep at least** — 1 to 10000 backups, default 50.</p><p>**Backup max age** — 1 to 36500 days, default 90.</p><p>**Keep usage snapshots** — 1 to 36500 days, default 180.</p><p>**Keep activity events** — 1 to 36500 days, default 365.</p><h4>Appearance &amp; Codex executable</h4><p>**Theme** — ``system`` | ``light`` | ``dark``, default ``system``. Follows the desktop when set to system.</p><p>**Codex executable override** — optional path to a Codex CLI. Leave blank for automatic discovery.</p>
+          <p class="seealso">See also: <a href="#maintenance-modes">Maintenance Modes</a>, <a href="#optimization">Optimization</a>, <a href="#benchmarking">Optional Active Benchmarking</a></p>
+        </div>
+        
+        <div class="article" id="benchmarking">
+          <h2>Optional Active Benchmarking</h2>
+          <p class="lead">Active benchmarking is disabled by default. It is the only code path that can consume your ChatGPT allowance, and it runs only when you explicitly enable and authorize it and then invoke it manually.</p>
+          <h4>Guardrails</h4><p>Requires both ``benchmark_enabled`` and ``benchmark_authorized`` in Settings.</p><p>Daily run cap and daily token budget are enforced before and after every call.</p><p>Runs ``codex exec --ephemeral --ignore-user-config --sandbox read-only`` against tiny deterministic local cases in a temporary directory with no user config and no persisted session.</p><p>Never triggered by Check Now, the maintenance service, startup or tests.</p><p>If ordinary usage is not allowed (allowance exhausted), do not authorize or run benchmarks; the allowance is not retried.</p><h4>What is measured</h4><p>Completion, verification against a case regex, duration and token count where reported by Codex.</p><p>Results are stored as measured samples used by Adaptive Optimization role scoring. Zero runs means role optimization has no measured evidence.</p>
+          <p class="seealso">See also: <a href="#usage-intelligence">Usage Intelligence</a>, <a href="#settings-reference">Settings Reference</a></p>
+        </div>
+        
+        <div class="article" id="troubleshooting">
+          <h2>Troubleshooting &amp; FAQs</h2>
+          <p class="lead">Common questions and how to resolve them.</p>
+          <h4>Why are no recommendations shown?</h4><p>Run Check Now first. Recommendations require a live catalog and a parsed configuration. In Monitor Only, recommendations are recorded but Apply is disabled.</p><h4>Why is a model shown as unknown/unavailable?</h4><p>A model is reported as confirmed removed only when a complete, authoritative live catalog omits a model that was present in the previous authoritative catalog. Cached or incomplete catalogs never confirm removal; an unconfirmed absence yields a manual review with no automatic replacement.</p><h4>Why did Apply do nothing?</h4><p>Apply is disabled in Monitor Only, and for recommendations with no validated proposal. Switch mode or review the item manually.</p><h4>Why is the service not running?</h4><p>Enable and start the user units: ``systemctl --user enable --now codex-manager.service codex-manager.timer``. The service is user-level and never requires root.</p><h4>Can this damage my Codex configuration?</h4><p>No. Monitor Only never writes. Every other change is validated before and after atomic writes, preceded by a verified backup, and rolled back automatically on failure. Credentials are never read or stored.</p>
+          <p class="seealso">See also: <a href="#activity-log">Activity Log</a>, <a href="#backups-recovery">Backups &amp; Recovery</a></p>
+        </div>
+        
+        <div class="article" id="glossary">
+          <h2>Technical Glossary</h2>
+          <p class="lead">Terms used throughout Codex Manager, in the application&#x27;s own terms.</p>
+          <h4>Catalog</h4><p>The list of models returned by Codex&#x27;s ``model/list`` app-server method, including hidden models when ``includeHidden=true`` is requested.</p><h4>Authoritative catalog</h4><p>A complete, non-empty, live catalog fetched from app-server with successful pagination. Only an authoritative catalog can confirm model removals or drive automatic changes.</p><h4>Confirmed removal</h4><p>A model present in a previous authoritative catalog but absent from the current complete live catalog. Never inferred from cached or incomplete data.</p><h4>Transaction</h4><p>The only path by which Codex Manager modifies user files: validate, back up, write atomically, re-validate, roll back on failure.</p><h4>Fingerprint</h4><p>A hash of a recommendation&#x27;s kind, target and current/proposed values, used to detect and supersede stale items.</p>
+          <p class="seealso">See also: <a href="#settings-reference">Settings Reference</a>, <a href="#troubleshooting">Troubleshooting &amp; FAQs</a></p>
+        </div>
+        
+        <div class="article" id="service">
+          <h2>Background Service and Timer</h2>
+          <p class="lead">Codex Manager includes an optional user-level systemd service and timer for scheduled background metadata checks. Neither requires root and neither opens a network listener.</p>
+          <h4>Operation</h4><p>The service holds a single-instance lock, evaluates maintenance on the configured interval and on timer wake-ups, and sends best-effort desktop notifications.</p><p>The timer wakes the service; if the daemon is not running, the trigger performs a bounded one-shot check.</p><p>The service never calls model inference.</p><h4>Version compatibility</h4><p>The Overview workspace reports the GUI version, service version and whether they match. After an upgrade, restart the service so it runs the current code.</p>
+          <p class="seealso">See also: <a href="#installation">Installation</a>, <a href="#settings-reference">Settings Reference</a></p>
+        </div>
+        
+
+</body>
+</html>

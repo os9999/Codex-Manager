@@ -11,6 +11,7 @@ from ...policy import auto_eligible
 from ...settings import MODE_LABELS
 from ..formatting import effort_label, format_age, format_datetime, kind_label, status_tone, tone_color
 from ..widgets import Badge, Banner, Card, MetricCard, StyledTable
+from ..tooltips import apply_tooltips
 from .base import BasePage
 
 
@@ -28,6 +29,7 @@ def availability_tone(status: str) -> str:
 class UpdatesPage(BasePage):
     TITLE = "Updates & Migration"
     SUBTITLE = "Compatibility of every managed target with live catalog metadata and official migration paths."
+    help_topic = "updates-migration"
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(window, parent)
@@ -77,6 +79,7 @@ class UpdatesPage(BasePage):
         self.rules_card.body.addLayout(self.rules_body)
         self.layout_.addWidget(self.rules_card)
         self.layout_.addStretch(1)
+        self._wire_tooltips()
 
     def _rule(self, text: str, tone: str = "info") -> None:
         row = QHBoxLayout()
@@ -88,6 +91,19 @@ class UpdatesPage(BasePage):
         row.addWidget(badge, 0)
         row.addWidget(label, 1)
         self.rules_body.addLayout(row)
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "updates.codex_metric": self.codex_metric,
+            "updates.catalog_metric": self.catalog_metric,
+            "updates.issues_metric": self.issues_metric,
+            "updates.actions_metric": self.actions_metric,
+            "updates.compat_table": self.compat_table,
+            "updates.upgrade_table": self.upgrade_table,
+            "updates.tx_table": self.tx_table,
+        }
+        apply_tooltips(mapping)
 
     def refresh(self) -> None:
         engine = self.engine

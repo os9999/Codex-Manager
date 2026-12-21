@@ -1,10 +1,10 @@
 # Codex Manager — Final Qualification Report
 
-**Version:** 1.0.3
+**Version:** 1.1.0
 **Repository:** `/home/os911/Projects/Codex-Manager` (branch `main`)
-**Packaging:** `dist/codex-manager_1.0.3_all.deb`
-**Package SHA-256:** `7567eb05feb4ea3228c62811c799ed09af642b8f025d3a0061f3e91fb15310f2`
-**Commit:** `2dba1cbedb534cb55d455a5f7625ba6bf9b7b8a7` (tag `v1.0.3`)
+**Packaging:** `dist/codex-manager_1.1.0_all.deb`
+**Package SHA-256:** `bd4bc7b01ff40f26ed961d1ad6816558e6981779e74961931ddccefee2676998`
+**Commit:** `9a85a56c2531a02a93a1415124f8f03def44569e` (tag `v1.1.0`)
 **Platform:** Ubuntu 26.10, Python 3.14.8, PySide6 6.12.1 (QtSvg/QtCharts/Fusion verified)
 **Codex executable:** `/usr/lib/chatgpt/resources/codex` (codex-cli 0.178.0-alpha.5)
 
@@ -13,10 +13,10 @@
 ## 1. Status
 
 Codex Manager is complete at P0–P7 and production-quality: a native PySide6 desktop
-client with ten workspaces, a shared Python management engine, SQLite state/history,
+client with eleven workspaces, a shared Python management engine, SQLite state/history,
 native Codex App Server protocol integration, a systemd user service + timer,
 Ubuntu notifications, a standard Debian package, user-local install/uninstall, and
-an automated test suite (72 tests, all passing).
+an automated test suite (98 tests, all passing).
 
 It is **read-only by default** (Monitor Only) and never performs model inference
 unless benchmarking is explicitly enabled and authorized. Live inference
@@ -235,9 +235,48 @@ epoch-int display bug was found during capture and fixed.
 * **Refresh failures logged:** GUI workspace refresh failures are now recorded in
   the redacted activity log and reflected in error indicators.
 * **Regression tests:** `tests/test_gui_regression.py` covers populated catalog
-  and activity tables, all ten workspaces in light and dark modes, navigation,
+  and activity tables, all eleven workspaces in light and dark modes, navigation,
   refresh, filtering, selection, theme switching, and GUI/service version
   compatibility.
+
+## 11.7 Corrections in v1.1.0
+
+* **Integrated Help & Documentation workspace:** eleventh sidebar workspace with
+  searchable offline documentation, categorized help articles, Getting Started
+  guide, complete settings reference, operating scenarios, troubleshooting/FAQs,
+  technical glossary, and access to PDF/HTML manuals. Context-sensitive F1 help
+  routes to the relevant article for the active workspace.
+* **Shared documentation source:** `codex_manager/help_content.py` is the single
+  source of truth consumed by the Help Center, PDF manual and HTML manual. Covers
+  articles, settings reference (purpose/default/range/consequences for every
+  setting), coverage matrix mapping every user-facing control to its explanation
+  and help topic, optimization scoring formula with gate semantics, and commonly
+  confused concept distinctions.
+* **Comprehensive tooltips:** context-sensitive tooltips throughout the GUI
+  covering every configurable parameter, input field, action button (including
+  disabled buttons), status indicator/badge, technical metric, table heading,
+  chart and allowance indicator, warning and maintenance mode. Each tooltip links
+  to a detailed Help article.
+* **Graphical refinements:** Usage Intelligence chart layout improved (reduced
+  vertical whitespace, unclipped vertical-axis labels, readable chart labels,
+  populated information banner); truncated table headings/names/filenames made
+  inspectable via column-header tooltips; empty-state explanations added to the
+  Optimization workspace; clarified distinctions (catalog default vs configured
+  primary model, supported vs active service tier, token consumption vs
+  subscription allowance consumption, parsed config vs verified runtime behavior,
+  configured subagent delegation vs observed execution, Monitor Only vs automatic
+  maintenance vs adaptive optimization, model migration vs application updates,
+  relative optimization weights vs percentages).
+* **Illustrated manuals:** PDF and HTML user manuals built under
+  `docs/manual/`, covering all eleven workspaces, installation, everyday
+  operation, maintenance modes, profiles, subagents, usage intelligence,
+  configuration management, optimization, migration, backups, recovery,
+  diagnostics, settings, troubleshooting and technical terminology, with
+  annotated screenshots from the real desktop session.
+* **Regression tests:** 98 tests, all passing, including new documentation
+  completeness, tooltip coverage, help navigation/search and graphical refinement
+  tests (`tests/test_help_content.py`, `tests/test_tooltips_coverage.py`,
+  `tests/test_help_page.py`, `tests/test_graphical_refinements.py`).
 
 ---
 
@@ -245,7 +284,7 @@ epoch-int display bug was found during capture and fixed.
 
 ### Operate
 ```
-codex-manager gui                  # desktop app (ten workspaces)
+codex-manager gui                  # desktop app (eleven workspaces)
 codex-manager check-now --json     # one read-only metadata check
 codex-manager status               # app/service/catalog status
 codex-manager diagnostics FILE.json# redacted diagnostic bundle

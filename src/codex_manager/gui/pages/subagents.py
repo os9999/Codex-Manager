@@ -11,12 +11,14 @@ from ...settings import MODE_LABELS, ROLE_LABELS
 from ..dialogs import EditTargetDialog
 from ..formatting import effort_label, format_bytes
 from ..widgets import Badge, Banner, Card, StyledTable
+from ..tooltips import apply_tooltips
 from .base import BasePage
 
 
 class SubagentsPage(BasePage):
     TITLE = "Subagents"
     SUBTITLE = "Default delegation settings and custom subagent overlays in agents/*.toml."
+    help_topic = "subagents"
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(window, parent)
@@ -65,6 +67,7 @@ class SubagentsPage(BasePage):
         self.agents_card.body.addLayout(footer)
         self.layout_.addWidget(self.agents_card)
         self.layout_.addStretch(1)
+        self._wire_tooltips()
 
     def _block(self, label: str) -> tuple[QLabel, QVBoxLayout]:
         layout = QVBoxLayout()
@@ -143,6 +146,19 @@ class SubagentsPage(BasePage):
         if row >= len(agents):
             return
         self._edit_target(agents[row].target_id)
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "subagents.enabled_value": self.enabled_value[0],
+            "subagents.concurrent_value": self.concurrent_value[0],
+            "subagents.model_value": self.model_value[0],
+            "subagents.effort_value": self.effort_value[0],
+            "subagents.edit_defaults_button": self.edit_defaults,
+            "subagents.agent_table": self.table,
+            "subagents.edit_agent_button": self.edit_agent_button,
+        }
+        apply_tooltips(mapping)
 
     def _edit_target(self, target_id: str) -> None:
         settings = self.engine.settings()

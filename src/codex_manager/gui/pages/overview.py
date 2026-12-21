@@ -12,6 +12,7 @@ from ...settings import MODE_LABELS, MODES_DESCRIPTION
 from ...usage import latest_usage_view
 from ..formatting import compact_number, format_age, format_countdown, format_datetime, format_time, window_label
 from ..widgets import Badge, Banner, Card, MetricCard, ProgressRow, clear_layout
+from ..tooltips import apply_tooltips
 from .base import BasePage
 
 
@@ -58,6 +59,7 @@ class _HealthRow(QWidget):
 class OverviewPage(BasePage):
     TITLE = "Overview"
     SUBTITLE = "Environment health, maintenance posture and measured allowance at a glance."
+    help_topic = "getting-started"
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(window, parent)
@@ -107,6 +109,7 @@ class OverviewPage(BasePage):
         columns.addLayout(right_col, 4)
         self.layout_.addLayout(columns)
         self.layout_.addStretch(1)
+        self._wire_tooltips()
 
     def _update_health(self, rows: list[dict[str, str]]) -> None:
         clear_layout(self.health_card.body)
@@ -384,3 +387,13 @@ class OverviewPage(BasePage):
         )
         self._update_health(health)
         self._update_activity(db.list_events(limit=8))
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "overview.models_metric": self.models_metric,
+            "overview.recs_metric": self.recs_metric,
+            "overview.allowance_metric": self.allowance_metric,
+            "overview.service_metric": self.service_metric,
+        }
+        apply_tooltips(mapping)

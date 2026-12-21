@@ -10,6 +10,7 @@ from ...config_state import TargetState
 from ...settings import MODE_LABELS, ROLE_LABELS
 from ..dialogs import EditTargetDialog
 from ..formatting import effort_label, format_datetime, tone_color
+from ..tooltips import apply_tooltips
 from ..widgets import Banner, Card, StyledTable
 from .base import BasePage
 
@@ -17,6 +18,7 @@ from .base import BasePage
 class ProfilesPage(BasePage):
     TITLE = "Profiles"
     SUBTITLE = "Base configuration and reusable profile layers. Edits are validated, backed up and transactional."
+    help_topic = "profiles"
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(window, parent)
@@ -58,6 +60,7 @@ class ProfilesPage(BasePage):
         self.profiles_card.body.addLayout(footer)
         self.layout_.addWidget(self.profiles_card)
         self.layout_.addStretch(1)
+        self._wire_tooltips()
 
     def _value_block(self, label: str) -> tuple[QLabel, QVBoxLayout]:
         layout = QVBoxLayout()
@@ -145,6 +148,19 @@ class ProfilesPage(BasePage):
         if row >= len(profiles):
             return
         self._edit_target(profiles[row].target_id)
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "profiles.base_model": self.base_model,
+            "profiles.base_effort": self.base_effort,
+            "profiles.base_verbosity": self.base_verbosity,
+            "profiles.base_tier": self.base_tier,
+            "profiles.edit_base_button": self.edit_base_button,
+            "profiles.profile_table": self.table,
+            "profiles.edit_profile_button": self.edit_profile_button,
+        }
+        apply_tooltips(mapping)
 
     def _edit_target(self, target_id: str) -> None:
         settings = self.engine.settings()

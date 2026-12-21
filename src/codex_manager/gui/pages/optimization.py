@@ -11,13 +11,15 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMessageBox, QPush
 from ...policy import auto_eligible, manual_eligible
 from ...settings import MODE_LABELS, MODES, MODES_DESCRIPTION
 from ..formatting import effort_label, format_datetime, kind_label, risk_label, risk_tone, status_tone, tone_color
-from ..widgets import Badge, Banner, Card, SearchField, StyledTable, clear_layout
+from ..widgets import Badge, Banner, Card, EmptyState, SearchField, StyledTable, clear_layout
+from ..tooltips import apply_tooltips
 from .base import BasePage
 
 
 class OptimizationPage(BasePage):
     TITLE = "Optimization"
     SUBTITLE = "Evidence-backed recommendations. Monitor Only never edits configuration; automatic modes apply only validated policy."
+    help_topic = "optimization"
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(window, parent)
@@ -94,6 +96,15 @@ class OptimizationPage(BasePage):
         actions.addWidget(self.action_note, 1)
         self.recs_card.body.addLayout(actions)
         self.layout_.addWidget(self.recs_card)
+        self.empty_state = EmptyState(
+            "No recommendations",
+            "Run Check Now to evaluate the current configuration against native catalog "
+            "metadata. In Monitor Only, checks record recommendations but never modify "
+            "configuration; switch mode to apply changes.",
+            icon_name="info",
+        )
+        self.empty_state.hide()
+        self.layout_.addWidget(self.empty_state)
 
         self.detail_card = Card("Selected recommendation", "Full rationale and evidence stored for the highlighted item.")
         self.detail_body = QVBoxLayout()
@@ -101,6 +112,7 @@ class OptimizationPage(BasePage):
         self.detail_card.body.addLayout(self.detail_body)
         self.layout_.addWidget(self.detail_card)
         self.layout_.addStretch(1)
+        self._wire_tooltips()
         self._refresh_buttons()
 
     # -- mode --------------------------------------------------------------
@@ -215,8 +227,12 @@ class OptimizationPage(BasePage):
         self.table.set_rows(rows, stretch_col=7, widths={0: 46, 1: 62, 2: 155, 3: 190, 4: 245, 5: 95, 6: 85})
         self.count_label.setText(f"{len(recs)} item(s)")
         if recs:
+            self.table.setVisible(True)
+            self.empty_state.hide()
             self.table.selectRow(0)
         else:
+            self.table.setVisible(False)
+            self.empty_state.show()
             self._show_detail(None)
         self._refresh_buttons()
 
@@ -375,6 +391,21 @@ class OptimizationPage(BasePage):
             self.window.toast(f"Applied transactionally · backup {tx.get('backup_id', 'verified')}", "good")
 
         self.window.run_task(lambda: self.engine.apply_recommendations(ids, actor="user"), done, busy_text="Applying recommendations transactionally…")
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "optimization.mode_card": self.mode_combo,
+            "optimization.recs_table": self.table,
+            "optimization.status_filter": self.status_filter,
+            "optimization.search": self.search,
+            "optimization.apply_button": self.apply_button,
+            "optimization.reject_button": self.reject_button,
+            "optimization.defer_button": self.defer_button,
+            "optimization.reopen_button": self.reopen_button,
+            "optimization.detail_card": self.detail_card,
+        }
+        apply_tooltips(mapping)
 
     def _set_status_selected(self, status: str, label: str, *, allowed_from: tuple[str, ...] = ("pending",)) -> None:
         selected = [r for r in self._selected_recs() if r.get("status") in allowed_from]

@@ -11,11 +11,13 @@ from ...usage import latest_usage_view, usage_evidence_notes
 from ..charts import UsageBarChart
 from ..formatting import compact_number, format_age, format_countdown, format_datetime, format_duration, format_epoch, window_label
 from ..widgets import Badge, Banner, Card, MetricCard, ProgressRow, clear_layout
+from ..tooltips import apply_tooltips
 from .base import BasePage
 
 
 class UsagePage(BasePage):
     TITLE = "Usage Intelligence"
+    help_topic = "usage-intelligence"
     SUBTITLE = "Measured allowance windows and token history reported by Codex — no fabricated attribution or forecasts."
 
     def __init__(self, window: Any, parent: QWidget | None = None):
@@ -72,6 +74,7 @@ class UsagePage(BasePage):
         self.evidence_card.body.addLayout(self.evidence_body)
         self.layout_.addWidget(self.evidence_card)
         self.layout_.addStretch(1)
+        self._wire_tooltips()
 
     def _summary_row(self, label: str, value: str, caption: str = "") -> QWidget:
         from PySide6.QtWidgets import QFrame
@@ -95,6 +98,20 @@ class UsagePage(BasePage):
         layout.addWidget(val)
         del QFrame
         return widget
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "usage.plan_metric": self.plan_metric,
+            "usage.allowed_metric": self.allowed_metric,
+            "usage.primary_metric": self.primary_metric,
+            "usage.lifetime_metric": self.lifetime_metric,
+            "usage.chart": self.chart,
+            "usage.windows_rows": self.primary_window,
+            "usage.summary_rows": self.summary_card,
+            "usage.evidence": self.evidence_card,
+        }
+        apply_tooltips(mapping)
 
     def refresh(self) -> None:
         view = latest_usage_view(self.engine.db)

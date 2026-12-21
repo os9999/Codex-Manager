@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBox
 
 from ..formatting import format_datetime, tone_color
 from ..widgets import Banner, Card, MetricCard, SearchField, StyledTable
+from ..tooltips import apply_tooltips
 from .base import BasePage
 
 WINDOW_LIMIT = 2000
@@ -26,6 +27,7 @@ LEVEL_TONE = {
 class ActivityPage(BasePage):
     TITLE = "Activity Log"
     SUBTITLE = "Every check, recommendation, transaction, notification and service event is recorded locally with secrets redacted."
+    help_topic = "activity-log"
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(window, parent)
@@ -95,6 +97,7 @@ class ActivityPage(BasePage):
         self.card.body.addWidget(self.detail)
         self.layout_.addWidget(self.card)
         self.layout_.addStretch(1)
+        self._wire_tooltips()
 
     def refresh(self) -> None:
         colors = self.colors
@@ -176,6 +179,20 @@ class ActivityPage(BasePage):
             self.table.selectRow(0)
         else:
             self.detail.setText("No events match the current filters.")
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "activity.metrics": self.total_metric,
+            "activity.event_table": self.table,
+            "activity.level_filter": self.level_filter,
+            "activity.category_filter": self.category_filter,
+            "activity.search": self.search,
+            "activity.reload_button": self.refresh_button,
+            "activity.export_button": self.export_button,
+            "activity.event_detail": self.detail,
+        }
+        apply_tooltips(mapping)
 
     def _show_detail(self) -> None:
         row = self.table.selected_row()

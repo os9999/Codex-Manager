@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidg
 
 from ..formatting import effort_label, format_age, format_datetime, tone_color
 from ..widgets import Badge, Banner, Card, MetricCard, SearchField, StyledTable
+from ..tooltips import apply_tooltips
 from .base import BasePage
 
 
@@ -26,6 +27,7 @@ def model_status(model: dict[str, Any]) -> tuple[str, str]:
 class ModelCatalogPage(BasePage):
     TITLE = "Model Catalog"
     SUBTITLE = "Measured model metadata from the native Codex app-server catalog (no inference)."
+    help_topic = "check-now"
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(window, parent)
@@ -75,6 +77,7 @@ class ModelCatalogPage(BasePage):
         self.card.body.addWidget(self.detail_label)
         self.layout_.addWidget(self.card)
         self.layout_.addStretch(1)
+        self._wire_tooltips()
 
     def refresh(self) -> None:
         catalog = self.engine.latest_catalog()
@@ -191,6 +194,18 @@ class ModelCatalogPage(BasePage):
             self.table.selectRow(0)
         else:
             self.detail_label.setText("No models match the current search and filter.")
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "catalog.source_metric": self.source_metric,
+            "catalog.visible_metric": self.visible_metric,
+            "catalog.deprecated_metric": self.deprecated_metric,
+            "catalog.default_metric": self.default_metric,
+            "catalog.model_table": self.table,
+            "catalog.search_filter": self.search,
+        }
+        apply_tooltips(mapping)
 
     def _show_detail(self) -> None:
         row = self.table.selected_row()

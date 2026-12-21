@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from ...settings import AppSettings, MODE_LABELS, MODES, MODES_DESCRIPTION, ROLE_LABELS, THEMES
 from ..widgets import Banner, Card
+from ..tooltips import apply_tooltips
 from .base import BasePage
 
 
@@ -47,6 +48,7 @@ def _check(text: str) -> QCheckBox:
 class SettingsPage(BasePage):
     TITLE = "Settings"
     SUBTITLE = "Maintenance mode, policy thresholds, retention, optional benchmarking and appearance. All settings are stored locally."
+    help_topic = "settings-reference"
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(window, parent)
@@ -224,6 +226,7 @@ class SettingsPage(BasePage):
         row.addWidget(self.save_note, 1)
         self.actions_card.body.addLayout(row)
         self.layout_.addWidget(self.actions_card)
+        self._wire_tooltips()
         self.layout_.addStretch(1)
 
     # -- helpers -------------------------------------------------------------
@@ -383,3 +386,37 @@ class SettingsPage(BasePage):
             return
         self.window.on_settings_saved()
         self.window.toast(f"Saved {len(changes)} setting(s)", "good")
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "settings.mode_combo": self.mode_combo,
+            "settings.interval_spin": self.interval_spin,
+            "settings.freshness_spin": self.freshness_spin,
+            "settings.auto_official": self.auto_official,
+            "settings.auto_reasoning": self.auto_reasoning,
+            "settings.adaptive_auto": self.adaptive_auto,
+            "settings.min_samples_spin": self.min_samples_spin,
+            "settings.min_gain_spin": self.min_gain_spin,
+            "settings.quality_spin": self.quality_spin,
+            "settings.usage_spin": self.usage_spin,
+            "settings.notify_enabled": self.notify_enabled,
+            "settings.notify_changes": self.notify_changes,
+            "settings.notify_errors": self.notify_errors,
+            "settings.notify_applied": self.notify_applied,
+            "settings.bench_enabled": self.bench_enabled,
+            "settings.bench_authorized": self.bench_authorized,
+            "settings.bench_runs_spin": self.bench_runs_spin,
+            "settings.bench_tokens_spin": self.bench_tokens_spin,
+            "settings.auto_prune": self.auto_prune,
+            "settings.keep_count_spin": self.keep_count_spin,
+            "settings.keep_days_spin": self.keep_days_spin,
+            "settings.usage_days_spin": self.usage_days_spin,
+            "settings.event_days_spin": self.event_days_spin,
+            "settings.theme_combo": self.theme_combo,
+            "settings.bin_override": self.bin_override,
+            "settings.save_button": self.save_button,
+            "settings.revert_button": self.revert_button,
+            "settings.diag_button": self.diag_button,
+        }
+        apply_tooltips(mapping)

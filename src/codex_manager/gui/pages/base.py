@@ -13,6 +13,7 @@ from ...engine import CodexManagerEngine
 class BasePage(QWidget):
     TITLE = "Workspace"
     SUBTITLE = ""
+    help_topic: str | None = None
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(parent)

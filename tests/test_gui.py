@@ -18,6 +18,7 @@ from codex_manager.gui.app import MainWindow  # noqa: E402
 WORKSPACE_KEYS = [
     "overview", "catalog", "profiles", "subagents", "usage",
     "optimization", "updates", "recovery", "activity", "settings",
+    "help",
 ]
 
 

@@ -36,6 +36,7 @@ from .formatting import format_age
 from .pages.activity import ActivityPage
 from .pages.base import BasePage
 from .pages.catalog import ModelCatalogPage
+from .pages.help import HelpPage
 from .pages.optimization import OptimizationPage
 from .pages.overview import OverviewPage
 from .pages.profiles import ProfilesPage
@@ -60,6 +61,7 @@ WORKSPACES: list[tuple[str, str, str]] = [
     ("recovery", "Backups & Recovery", "backups"),
     ("activity", "Activity Log", "activity"),
     ("settings", "Settings", "settings"),
+    ("help", "Help & Documentation", "help"),
 ]
 
 PAGE_CLASSES: dict[str, type[BasePage]] = {
@@ -73,6 +75,7 @@ PAGE_CLASSES: dict[str, type[BasePage]] = {
     "recovery": RecoveryPage,
     "activity": ActivityPage,
     "settings": SettingsPage,
+    "help": HelpPage,
 }
 
 
@@ -526,6 +529,20 @@ class MainWindow(QMainWindow):
         if self._task is not None and self._task.isRunning():
             self._task.wait(3000)
         super().closeEvent(event)
+
+    def keyPressEvent(self, event) -> None:  # type: ignore[no-untyped-def]
+        from PySide6.QtCore import Qt
+
+        if event.key() in (Qt.Key.Key_F1,):
+            page = self.current_page
+            topic = getattr(page, "help_topic", None)
+            if topic:
+                help_page = self.pages.get("help")
+                if help_page is not None:
+                    help_page._open_help_topic(topic)
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
 
 def capture_screenshots(window: MainWindow, app: QApplication, out_dir: Path, workspaces: list[str] | None = None) -> list[str]:

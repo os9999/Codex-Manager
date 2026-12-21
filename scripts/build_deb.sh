@@ -95,7 +95,7 @@ Description: native desktop manager for the Codex CLI environment
  using the native Codex App Server protocol and the existing ChatGPT
  subscription authentication.
  .
- It provides a PySide6 desktop client with ten workspaces, an optional
+ It provides a PySide6 desktop client with eleven workspaces, an optional
  user-level background maintenance service and timer, verified backups,
  transactional configuration edits with rollback, measured usage reporting
  and redacted diagnostics. It never requires root, never opens a network

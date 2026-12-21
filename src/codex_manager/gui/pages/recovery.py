@@ -9,12 +9,14 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, 
 
 from ..formatting import format_age, format_bytes, format_datetime, status_tone, tone_color
 from ..widgets import Badge, Banner, Card, MetricCard, StyledTable, clear_layout
+from ..tooltips import apply_tooltips
 from .base import BasePage
 
 
 class RecoveryPage(BasePage):
     TITLE = "Backups & Recovery"
     SUBTITLE = "Verified pre-change backups, redacted diffs and one-click rollback for managed Codex files only."
+    help_topic = "backups-recovery"
 
     def __init__(self, window: Any, parent: QWidget | None = None):
         super().__init__(window, parent)
@@ -95,6 +97,7 @@ class RecoveryPage(BasePage):
         self.tx_card.body.addWidget(self.tx_diff)
         self.layout_.addWidget(self.tx_card)
         self.layout_.addStretch(1)
+        self._wire_tooltips()
         self._update_buttons()
 
     def refresh(self) -> None:
@@ -268,6 +271,20 @@ class RecoveryPage(BasePage):
             return
         ok, detail = self.engine.transactions.verify_transaction(tx["id"])
         self.window.toast("Applied files match the transaction checksums." if ok else f"Transaction verification: {detail}", "good" if ok else "warn")
+
+    # -- tooltip wiring -------------------------------------------------
+    def _wire_tooltips(self) -> None:
+        mapping = {
+            "recovery.metrics": self.count_metric,
+            "recovery.create_button": self.create_button,
+            "recovery.verify_button": self.verify_button,
+            "recovery.restore_button": self.restore_button,
+            "recovery.backup_table": self.backup_table,
+            "recovery.tx_table": self.tx_table,
+            "recovery.tx_verify_button": self.tx_verify_button,
+            "recovery.rollback_button": self.rollback_button,
+        }
+        apply_tooltips(mapping)
 
     def _rollback_tx(self) -> None:
         tx = self._selected_tx()
