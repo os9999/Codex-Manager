@@ -7,7 +7,7 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from ..formatting import effort_label, format_age, format_datetime
+from ..formatting import effort_label, format_age, format_datetime, tone_color
 from ..widgets import Badge, Banner, Card, MetricCard, SearchField, StyledTable
 from .base import BasePage
 
@@ -168,6 +168,7 @@ class ModelCatalogPage(BasePage):
         rows: list[list[Any]] = []
         for model in filtered:
             status, tone = model_status(model)
+            status_color = tone_color(tone, colors)
             levels = ", ".join(model.get("reasoning_levels") or []) or "—"
             modalities = ", ".join(model.get("input_modalities") or []) or "—"
             upgrade = model.get("upgrade") or "—"
@@ -176,7 +177,7 @@ class ModelCatalogPage(BasePage):
                 [
                     model["id"],
                     model.get("display_name") or model["id"],
-                    status,
+                    (status, status_color),
                     effort_label(model.get("default_reasoning_effort", "")),
                     levels,
                     modalities,
@@ -185,11 +186,6 @@ class ModelCatalogPage(BasePage):
                 ]
             )
         self.table.set_rows(rows, stretch_col=4, widths={0: 170, 1: 170, 2: 100, 3: 105, 5: 125, 6: 155, 7: 105})
-        for row_index, model in enumerate(filtered):
-            status, tone = model_status(model)
-            self.table.add_badge(row_index, 2, status, tone)
-            if model.get("is_default"):
-                self.table.add_badge(row_index, 1, "DEFAULT", "info")
         self.count_label.setText(f"{len(filtered)} of {len(self._models)} models")
         if filtered:
             self.table.selectRow(0)

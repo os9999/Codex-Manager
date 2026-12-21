@@ -102,6 +102,15 @@ class ServiceSettingsTests(unittest.TestCase):
         with self.assertRaises(Exception):
             bad.validate()
 
+    def test_qualification_defaults(self) -> None:
+        # Requirement 6: 30-minute monitoring interval, 60-minute catalog
+        # freshness limit, Monitor Only retained, no autonomous role optimization.
+        s = AppSettings()
+        self.assertEqual(s.mode, "monitor_only")
+        self.assertEqual(s.monitor_interval_minutes, 30)
+        self.assertEqual(s.catalog_freshness_minutes, 60)
+        self.assertFalse(s.adaptive_auto_apply)
+
 
 if __name__ == "__main__":
     unittest.main()

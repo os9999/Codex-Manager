@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 from ...catalog import availability_for_model
 from ...policy import auto_eligible
 from ...settings import MODE_LABELS
-from ..formatting import effort_label, format_age, format_datetime, kind_label, status_tone
+from ..formatting import effort_label, format_age, format_datetime, kind_label, status_tone, tone_color
 from ..widgets import Badge, Banner, Card, MetricCard, StyledTable
 from .base import BasePage
 
@@ -144,19 +144,12 @@ class UpdatesPage(BasePage):
                     target.relative_path,
                     target.model or "Inherited",
                     effort_label(target.reasoning_effort),
-                    status.replace("_", " ").capitalize(),
+                    (status.replace("_", " ").capitalize(), tone_color(
+                        "good" if status in ("Available",) else ("warn" if status in ("Deprecated", "Hidden") else "bad"), self.colors)),
                     note,
                 ]
             )
         self.compat_table.set_rows(compat_rows, stretch_col=6, widths={0: 150, 1: 120, 2: 150, 3: 150, 4: 105, 5: 140})
-        for i, row in enumerate(compat_rows):
-            status_text = str(row[5])
-            tone = "good"
-            if status_text in ("Deprecated", "Unknown", "Hidden"):
-                tone = "warn" if status_text != "Hidden" else "neutral"
-            elif status_text in ("Unavailable", "Removed", "Effort unsupported"):
-                tone = "bad"
-            self.compat_table.add_badge(i, 5, status_text, tone)
         self.issues_metric.set(
             flags,
             "All explicit assignments are available and reasoning levels are valid." if flags == 0 else "Needs review in the compatibility table above.",
@@ -192,7 +185,7 @@ class UpdatesPage(BasePage):
         if catalog and catalog.models:
             for i, model in enumerate(upgrades):
                 status_label = "Deprecated" if model.get("hidden") and model.get("upgrade") else "Hidden" if model.get("hidden") else "Available"
-                self.upgrade_table.add_badge(i, 1, status_label, "warn" if status_label == "Deprecated" else "neutral")
+                upgrade_rows[i][1] = (status_label, tone_color("warn" if status_label == "Deprecated" else "neutral", self.colors))
 
         # Pending action count.
         pending = engine.db.list_recommendations(status="pending", limit=1000)
@@ -232,10 +225,8 @@ class UpdatesPage(BasePage):
             reason = str(tx.get("reason") or "")
             if len(reason) > 80:
                 reason = reason[:77] + "…"
-            tx_rows.append([format_datetime(tx.get("created_at")), str(tx.get("status", "")).replace("_", " ").capitalize(), tx.get("mode", "").replace("_", " ").capitalize(), str(len(files)), reason, tx.get("backup_id") or "—"])
+            tx_rows.append([format_datetime(tx.get("created_at")), (str(tx.get("status", "")).replace("_", " ").capitalize(), tone_color(status_tone(str(tx.get("status", ""))), self.colors)), tx.get("mode", "").replace("_", " ").capitalize(), str(len(files)), reason, tx.get("backup_id") or "—"])
         self.tx_table.set_rows(tx_rows, stretch_col=4, widths={0: 130, 1: 115, 2: 170, 3: 52, 5: 250})
-        for i, tx in enumerate(txs):
-            self.tx_table.add_badge(i, 1, str(tx.get("status", "")).replace("_", " ").capitalize(), status_tone(str(tx.get("status", ""))))
         self.tx_note.setText(
             "No configuration transactions have been recorded yet." if not txs else f"{len(txs)} most recent transaction(s). Every applied change has a verified backup and redacted diff."
         )

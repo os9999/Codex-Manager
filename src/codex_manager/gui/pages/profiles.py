@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 from ...config_state import TargetState
 from ...settings import MODE_LABELS, ROLE_LABELS
 from ..dialogs import EditTargetDialog
-from ..formatting import effort_label, format_datetime
+from ..formatting import effort_label, format_datetime, tone_color
 from ..widgets import Banner, Card, StyledTable
 from .base import BasePage
 
@@ -113,6 +113,8 @@ class ProfilesPage(BasePage):
         profiles = [t for t in state.targets.values() if t.target_type == "profile"]
         rows: list[list[Any]] = []
         for target in profiles:
+            parsed_ok = not target.parse_error
+            status_color = tone_color("good" if parsed_ok else "bad", self.colors)
             rows.append(
                 [
                     target.display_name,
@@ -122,12 +124,10 @@ class ProfilesPage(BasePage):
                     target.service_tier or "—",
                     ROLE_LABELS.get(target.role_category, target.role_category),
                     target.relative_path,
-                    "Parsed" if not target.parse_error else "Invalid",
+                    ("Parsed" if parsed_ok else "Invalid", status_color),
                 ]
             )
         self.table.set_rows(rows, stretch_col=5, widths={0: 135, 1: 155, 2: 100, 3: 90, 4: 95, 6: 160, 7: 80})
-        for index, target in enumerate(profiles):
-            self.table.add_badge(index, 7, "Parsed" if not target.parse_error else "Invalid", "good" if not target.parse_error else "bad")
         if profiles:
             self.table.selectRow(0)
         else:

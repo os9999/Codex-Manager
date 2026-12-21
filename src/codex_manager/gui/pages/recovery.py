@@ -7,7 +7,7 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
-from ..formatting import format_age, format_bytes, format_datetime, status_tone
+from ..formatting import format_age, format_bytes, format_datetime, status_tone, tone_color
 from ..widgets import Badge, Banner, Card, MetricCard, StyledTable, clear_layout
 from .base import BasePage
 
@@ -127,19 +127,18 @@ class RecoveryPage(BasePage):
 
         b_rows: list[list[Any]] = []
         for backup in self._backups:
+            b_status = str(backup.get("status", "")).replace("_", " ").capitalize()
             b_rows.append(
                 [
                     backup["id"],
                     format_datetime(backup.get("created_at")),
                     backup.get("file_count", len(backup.get("files", []))),
                     format_bytes(backup.get("total_bytes", 0)),
-                    str(backup.get("status", "")).replace("_", " ").capitalize(),
+                    (b_status, tone_color(status_tone(b_status), self.colors)),
                     backup.get("reason", ""),
                 ]
             )
         self.backup_table.set_rows(b_rows, stretch_col=5, widths={0: 285, 1: 135, 2: 56, 3: 80, 4: 92})
-        for i, backup in enumerate(self._backups):
-            self.backup_table.add_badge(i, 4, str(backup.get("status", "")).replace("_", " ").capitalize(), status_tone(str(backup.get("status", ""))))
         if self._backups:
             self.backup_table.selectRow(0)
         else:
@@ -149,11 +148,12 @@ class RecoveryPage(BasePage):
         tx_rows: list[list[Any]] = []
         for tx in self._txs:
             reason = str(tx.get("reason") or "")
+            tx_status = str(tx.get("status", "")).replace("_", " ").capitalize()
             tx_rows.append(
                 [
                     tx["id"],
                     format_datetime(tx.get("created_at")),
-                    str(tx.get("status", "")).replace("_", " ").capitalize(),
+                    (tx_status, tone_color(status_tone(tx_status), self.colors)),
                     str(tx.get("mode", "")).replace("_", " ").title(),
                     len(tx.get("plan", {}).get("files", [])),
                     tx.get("backup_id") or "—",
@@ -161,8 +161,6 @@ class RecoveryPage(BasePage):
                 ]
             )
         self.tx_table.set_rows(tx_rows, stretch_col=6, widths={0: 285, 1: 130, 2: 105, 3: 155, 4: 50, 5: 270})
-        for i, tx in enumerate(self._txs):
-            self.tx_table.add_badge(i, 2, str(tx.get("status", "")).replace("_", " ").capitalize(), status_tone(str(tx.get("status", ""))))
         if self._txs:
             self.tx_table.selectRow(0)
             self.tx_note.setText(f"{len(self._txs)} transaction(s). Diffs are redacted before storage.")

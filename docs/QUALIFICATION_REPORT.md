@@ -1,10 +1,10 @@
 # Codex Manager — Final Qualification Report
 
-**Version:** 1.0.0
+**Version:** 1.0.2
 **Repository:** `/home/os911/Projects/Codex-Manager` (branch `main`)
-**Packaging:** `dist/codex-manager_1.0.0_all.deb`
-**Package SHA-256:** `a449914451554324d0d1ac9c4385e72ae8ec60268211a5dc0ef2b244597f69e4`
-**Commit:** `fc67554bcc8e31f95242ef65f7ebb88b3de23c56` (tag `v1.0.0`)
+**Packaging:** `dist/codex-manager_1.0.2_all.deb`
+**Package SHA-256:** `944df14056178ba37cfb16502e6d20ace297b9b49354f86c75dcac4ee99a480f`
+**Commit:** `e2f72d785e38a2431d83e73209f095df9d1e8b2e` (tag `v1.0.2`)
 **Platform:** Ubuntu 26.10, Python 3.14.8, PySide6 6.12.1 (QtSvg/QtCharts/Fusion verified)
 **Codex executable:** `/usr/lib/chatgpt/resources/codex` (codex-cli 0.178.0-alpha.5)
 
@@ -16,7 +16,7 @@ Codex Manager is complete at P0–P7 and production-quality: a native PySide6 de
 client with ten workspaces, a shared Python management engine, SQLite state/history,
 native Codex App Server protocol integration, a systemd user service + timer,
 Ubuntu notifications, a standard Debian package, user-local install/uninstall, and
-an automated test suite (66 tests, all passing).
+an automated test suite (67 tests, all passing).
 
 It is **read-only by default** (Monitor Only) and never performs model inference
 unless benchmarking is explicitly enabled and authorized. Live inference
@@ -41,7 +41,7 @@ src/codex_manager/          shared engine + PySide6 GUI (10 workspaces)
   gui/           app.py  icons.py  theme.py  formatting.py  widgets.py  charts.py  dialogs.py
   gui/pages/     overview catalog profiles subagents usage optimization updates
                  recovery activity settings
-tests/                    66 unittest cases (helpers + test_core, test_catalog_policy,
+tests/                    67 unittest cases (helpers + test_core, test_catalog_policy,
                           test_db, test_service, test_cli, test_gui)
 packaging/
   debian/copyright
@@ -191,6 +191,28 @@ epoch-int display bug was found during capture and fixed.
   system packages.
 * Uninstall preserves `~/.local/share/codex-manager` (settings, history, backups)
   unless `--purge-data` is passed.
+
+## 11.5 Corrections in v1.0.2
+
+* **Installation independence:** the installed application now uses a dedicated,
+  user-local managed Python runtime (`~/.local/share/codex-manager-app/runtime/`)
+  with its own copy of PySide6/shiboken6. It no longer depends on the development
+  repository's `.venv` and survives moving or deleting that repository. No sudo is
+  required and existing application data, backups and uninstall behavior are
+  preserved.
+* **Background service consistency:** the installer now restarts the user service
+  on install/upgrade so the daemon runs the current code. The Overview workspace
+  exposes the GUI version, service version and a version-compatibility status.
+* **Graphical corrections:** overlapping status badges (badge cell widgets
+  previously overlaid table text) are replaced by tone-colored cell text; clipped
+  model names and obscured subagent names are resolved by removing the overlays
+  and widening the subagent name column; the Usage Intelligence chart padding and
+  minimum height were tightened to eliminate unnecessary whitespace. All ten
+  workspaces verified in light and dark modes on the real Wayland desktop session.
+* **Configuration defaults:** monitoring interval is now 30 minutes and catalog
+  freshness limit is 60 minutes. Monitor Only remains the default until
+  qualification is complete; GPT-6.2 Sol / medium remains the primary default;
+  autonomous role optimization remains off without sufficient measured evidence.
 
 ---
 

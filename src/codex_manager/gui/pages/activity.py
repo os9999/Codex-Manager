@@ -7,7 +7,7 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from ..formatting import format_datetime
+from ..formatting import format_datetime, tone_color
 from ..widgets import Banner, Card, MetricCard, SearchField, StyledTable
 from .base import BasePage
 
@@ -158,10 +158,11 @@ class ActivityPage(BasePage):
             detail = str(event.get("detail") or "")
             if len(detail) > 110:
                 detail = detail[:107] + "…"
+            level = str(event.get("level") or "info")
             rows.append(
                 [
                     format_datetime(event.get("ts")),
-                    str(event.get("level") or "").capitalize(),
+                    (level.capitalize(), tone_color(LEVEL_TONE.get(level, "neutral"), colors)),
                     str(event.get("category") or "").replace("_", " ").capitalize(),
                     event.get("title") or "",
                     detail or "—",
@@ -169,9 +170,6 @@ class ActivityPage(BasePage):
                 ]
             )
         self.table.set_rows(rows, stretch_col=4, widths={0: 130, 1: 85, 2: 120, 3: 250, 5: 80})
-        for i, event in enumerate(shown):
-            level = str(event.get("level") or "info")
-            self.table.add_badge(i, 1, level.capitalize(), LEVEL_TONE.get(level, "neutral"))
         suffix = f" (showing newest {len(shown)}; refine filters to narrow)" if len(events) > len(shown) else ""
         self.count_label.setText(f"{len(events)} matching event(s){suffix}")
         if shown:

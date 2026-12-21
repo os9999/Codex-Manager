@@ -48,8 +48,8 @@ class SettingsError(CodexManagerError):
 @dataclass
 class AppSettings:
     mode: str = "monitor_only"
-    monitor_interval_minutes: int = 60
-    catalog_freshness_minutes: int = 1440
+    monitor_interval_minutes: int = 30
+    catalog_freshness_minutes: int = 60
     notifications_enabled: bool = True
     notify_on_changes: bool = True
     notify_on_errors: bool = True

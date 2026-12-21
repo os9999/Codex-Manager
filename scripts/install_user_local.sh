@@ -108,15 +108,32 @@ cp -a "$SRC_TREE" "$NEW_PREFIX/lib/src"
 if [ -f "$TMP/extract/usr/lib/codex-manager/README.md" ]; then
   cp -a "$TMP/extract/usr/lib/codex-manager/README.md" "$NEW_PREFIX/lib/README.md"
 fi
+mkdir -p "$NEW_PREFIX/lib"
+cp -a "$SRC_TREE" "$NEW_PREFIX/lib/src"
+if [ -f "$TMP/extract/usr/lib/codex-manager/README.md" ]; then
+  cp -a "$TMP/extract/usr/lib/codex-manager/README.md" "$NEW_PREFIX/lib/README.md"
+fi
+
+# 3b. Create a dedicated, user-local managed Python runtime under the app
+# prefix so the installed application never depends on the development
+# repository's .venv and survives moving or deleting that repository.
+RUNTIME="$NEW_PREFIX/runtime"
+echo "==> Creating dedicated user-local runtime at $RUNTIME"
+python3 -m venv "$RUNTIME"
+CHOSEN_SITE="$( "$CHOSEN" -c "import site; print(site.getsitepackages()[0])" )"
+RUNTIME_SITE="$( "$RUNTIME/bin/python" -c "import site; print(site.getsitepackages()[0])" )"
+cp -a "$CHOSEN_SITE/PySide6" "$RUNTIME_SITE/"
+cp -a "$CHOSEN_SITE/shiboken6" "$RUNTIME_SITE/"
+"$RUNTIME/bin/python" -c "import PySide6, PySide6.QtWidgets, PySide6.QtSvg; print('runtime PySide6', PySide6.__version__, 'OK')"
+
 cat > "$NEW_PREFIX/runtime-python" <<EOF
 #!/bin/sh
-# Codex Manager runtime Python wrapper.
-# Executes the real Python interpreter selected at install time directly so
-# that CPython's sys.argv[0] resolves inside the virtual environment and its
-# pyvenv.cfg is honored.  A symlink here would make CPython resolve the
-# interpreter to /usr/bin/python3 (outside the venv), deactivating the venv
-# and hiding PySide6 from the GUI.
-exec $CHOSEN "\$@"
+# Codex Manager dedicated runtime Python wrapper.
+# Executes the managed runtime interpreter directly so CPython's sys.argv[0]
+# resolves inside this runtime and its pyvenv.cfg is honored.  This runtime
+# is self-contained (PySide6 + shiboken6 are copied into it) and does not
+# depend on the development repository or any other .venv.
+exec "$APP_PREFIX/runtime/bin/python" "\$@"
 EOF
 chmod 0755 "$NEW_PREFIX/runtime-python"
 VERSION="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$NEW_PREFIX/lib/src/codex_manager/__init__.py")"
@@ -126,7 +143,8 @@ cat > "$NEW_PREFIX/install.json" <<EOF
   "version": "$VERSION",
   "package": "$(basename "$DEB")",
   "package_sha256": "$DEB_SHA",
-  "python": "$CHOSEN",
+  "python": "$APP_PREFIX/runtime/bin/python",
+  "runtime": "$RUNTIME",
   "installed_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "prefix": "$APP_PREFIX",
   "data_dir": "$DATA_DIR"
@@ -212,9 +230,10 @@ echo "==> Installed desktop entry and icons"
 # 8. Enable and start the user service + timer (never requires root).
 if [ "$START" -eq 1 ]; then
   if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
-    echo "==> Reloading systemd user manager, enabling service and timer"
+    echo "==> Reloading systemd user manager, enabling and (re)starting service and timer"
     systemctl --user daemon-reload
-    systemctl --user enable --now codex-manager.service codex-manager.timer
+    systemctl --user enable --now codex-manager.timer
+    systemctl --user restart codex-manager.service
     echo "==> Service status:"
     systemctl --user --no-pager --lines=0 status codex-manager.service || true
     echo "==> Timer status:"

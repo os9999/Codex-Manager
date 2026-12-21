@@ -7,6 +7,7 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
+from ... import __version__
 from ...settings import MODE_LABELS, MODES_DESCRIPTION
 from ...usage import latest_usage_view
 from ..formatting import compact_number, format_age, format_countdown, format_datetime, format_time, window_label
@@ -242,16 +243,19 @@ class OverviewPage(BasePage):
             self.allowance_metric.set("—", "No rate-limit snapshot captured yet.", badge_text="UNAVAILABLE", badge_tone="neutral")
 
         svc_state = str(svc.get("state") or "unknown")
+        svc_version = str(svc.get("version") or "—")
+        svc_compatible = svc_version == __version__
         alive = False
         if svc_state == "running":
             hb = svc.get("last_heartbeat") or svc.get("started_at")
             age = format_age(hb)
             alive = age in ("just now",) or age.endswith("s ago") or age.endswith("m ago")
         self.service_metric.set(
-            svc_state.capitalize(),
-            f"PID {svc.get('pid', '—')} · heartbeat {format_age(svc.get('last_heartbeat') or svc.get('started_at'))}" if svc else "Service state has not been recorded yet.",
+            f"{svc_state.capitalize()} · v{svc_version}" if svc_version != "—" else svc_state.capitalize(),
+            f"GUI v{__version__} · service v{svc_version} · " + ("versions match" if svc_compatible else "VERSION MISMATCH — restart the service") + f" · PID {svc.get('pid', '—')} · heartbeat {format_age(svc.get('last_heartbeat') or svc.get('started_at'))}" if svc else "Service state has not been recorded yet.",
             badge_text="USER SERVICE" if svc_state == "running" else "NOT RUNNING",
             badge_tone="good" if svc_state == "running" else "warn",
+            value_tone=None if svc_compatible else colors["red"],
         )
 
         # Usage snapshot card.
@@ -359,6 +363,15 @@ class OverviewPage(BasePage):
                     "badge": "MEASURED",
                 }
             )
+        health.append(
+            {
+                "title": "Service compatibility",
+                "value": "Versions match" if svc_compatible else "Version mismatch",
+                "detail": f"GUI v{__version__} · service v{svc_version}" + (" · restart codex-manager.service to reload." if not svc_compatible else ""),
+                "tone": "good" if svc_compatible else "warn",
+                "badge": "MEASURED" if svc else "NOT RUNNING",
+            }
+        )
         integrity_ok, integrity_detail = db.integrity_check()
         counts = db.table_counts()
         health.append(

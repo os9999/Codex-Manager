@@ -126,9 +126,7 @@ class SubagentsPage(BasePage):
                     target.relative_path,
                 ]
             )
-        self.table.set_rows(rows, stretch_col=5, widths={0: 105, 1: 140, 2: 95, 3: 85, 4: 180, 6: 85, 7: 140})
-        for index, target in enumerate(agents):
-            self.table.add_badge(index, 0, target.name, "info")
+        self.table.set_rows(rows, stretch_col=5, widths={0: 150, 1: 140, 2: 95, 3: 85, 4: 180, 6: 85, 7: 140})
         if agents:
             self.table.selectRow(0)
             self.footer_note.setText(f"{len(agents)} custom subagents found. Double-click a row or use the button to edit.")

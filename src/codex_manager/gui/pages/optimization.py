@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMessageBox, QPush
 
 from ...policy import auto_eligible, manual_eligible
 from ...settings import MODE_LABELS, MODES, MODES_DESCRIPTION
-from ..formatting import effort_label, format_datetime, kind_label, risk_label, risk_tone, status_tone
+from ..formatting import effort_label, format_datetime, kind_label, risk_label, risk_tone, status_tone, tone_color
 from ..widgets import Badge, Banner, Card, SearchField, StyledTable, clear_layout
 from .base import BasePage
 
@@ -211,11 +211,8 @@ class OptimizationPage(BasePage):
             reason = str(rec.get("reason") or "")
             if len(reason) > 110:
                 reason = reason[:107] + "…"
-            rows.append([rec["id"], rec.get("priority", 100), kind_label(rec.get("kind", "")), rec.get("target_name", ""), change, risk_label(rec.get("risk_level", "")), rec.get("status", ""), reason])
+            rows.append([rec["id"], rec.get("priority", 100), kind_label(rec.get("kind", "")), rec.get("target_name", ""), change, (risk_label(rec.get("risk_level", "")), tone_color(risk_tone(rec.get("risk_level", "")), self.colors)), (rec.get("status", "pending").capitalize(), tone_color(status_tone(rec.get("status", "pending")), self.colors)), reason])
         self.table.set_rows(rows, stretch_col=7, widths={0: 46, 1: 62, 2: 155, 3: 190, 4: 245, 5: 95, 6: 85})
-        for i, rec in enumerate(recs):
-            self.table.add_badge(i, 5, risk_label(rec.get("risk_level", "")), risk_tone(rec.get("risk_level", "")))
-            self.table.add_badge(i, 6, rec.get("status", "pending").capitalize(), status_tone(rec.get("status", "pending")))
         self.count_label.setText(f"{len(recs)} item(s)")
         if recs:
             self.table.selectRow(0)

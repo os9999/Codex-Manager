@@ -163,6 +163,17 @@ def window_label(minutes: Any) -> str:
     return f"{minutes}-minute window"
 
 
+def tone_color(tone: str, colors: dict[str, str]) -> str:
+    """Map a semantic tone to a foreground hex color for table cells."""
+    return {
+        "good": colors.get("green", "#147A4B"),
+        "warn": colors.get("amber", "#9A5A06"),
+        "neutral": colors.get("muted", "#64708A"),
+        "bad": colors.get("red", "#B42318"),
+        "info": colors.get("primary", "#2559D8"),
+    }.get(tone, colors.get("text", "#182234"))
+
+
 def effort_label(effort: str) -> str:
     if not effort:
         return "Default"

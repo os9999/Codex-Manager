@@ -25,7 +25,7 @@ class UsageBarChart(QWidget):
             "text": "#182234",
             "card": "#FFFFFF",
         }
-        self.setMinimumHeight(230)
+        self.setMinimumHeight(170)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setMouseTracking(True)
         self._bars: list[tuple[QRectF, dict[str, Any]]] = []
@@ -42,7 +42,7 @@ class UsageBarChart(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         width, height = self.width(), self.height()
-        left, right, top, bottom = 50.0, 8.0, 12.0, 30.0
+        left, right, top, bottom = 42.0, 6.0, 10.0, 26.0
         plot = QRectF(left, top, max(10.0, width - left - right), max(10.0, height - top - bottom))
         muted = QColor(self._colors["muted"])
         faint = QColor(self._colors["faint"])
