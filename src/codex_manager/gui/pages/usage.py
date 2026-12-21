@@ -153,6 +153,14 @@ class UsagePage(BasePage):
                 badge_text="MEASURED" if lifetime is not None else "UNAVAILABLE",
                 badge_tone="good" if lifetime is not None else "neutral",
             )
+            primary = view.get("primary")
+            used = float((primary or {}).get("usedPercent", 0.0)) if primary else 0.0
+            allowed = view.get("ordinaryUsageAllowed")
+            self.banner.set_content(
+                "info" if (allowed is not False) else "warn",
+                "Measured allowance · " + f"{used:.0f}% of primary window used",
+                "All figures are measured from account/rateLimits/read and account/usage/read. Codex Manager invokes no inference and fabricates no attribution.",
+            )
             buckets = usage.get("dailyUsageBuckets") or []
             self.chart.set_data(buckets)
             if buckets:

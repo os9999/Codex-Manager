@@ -1,10 +1,10 @@
 # Codex Manager — Final Qualification Report
 
-**Version:** 1.0.2
+**Version:** 1.0.3
 **Repository:** `/home/os911/Projects/Codex-Manager` (branch `main`)
-**Packaging:** `dist/codex-manager_1.0.2_all.deb`
-**Package SHA-256:** `944df14056178ba37cfb16502e6d20ace297b9b49354f86c75dcac4ee99a480f`
-**Commit:** `e2f72d785e38a2431d83e73209f095df9d1e8b2e` (tag `v1.0.2`)
+**Packaging:** `dist/codex-manager_1.0.3_all.deb`
+**Package SHA-256:** `7567eb05feb4ea3228c62811c799ed09af642b8f025d3a0061f3e91fb15310f2`
+**Commit:** `2dba1cbedb534cb55d455a5f7625ba6bf9b7b8a7` (tag `v1.0.3`)
 **Platform:** Ubuntu 26.10, Python 3.14.8, PySide6 6.12.1 (QtSvg/QtCharts/Fusion verified)
 **Codex executable:** `/usr/lib/chatgpt/resources/codex` (codex-cli 0.178.0-alpha.5)
 
@@ -16,7 +16,7 @@ Codex Manager is complete at P0–P7 and production-quality: a native PySide6 de
 client with ten workspaces, a shared Python management engine, SQLite state/history,
 native Codex App Server protocol integration, a systemd user service + timer,
 Ubuntu notifications, a standard Debian package, user-local install/uninstall, and
-an automated test suite (67 tests, all passing).
+an automated test suite (72 tests, all passing).
 
 It is **read-only by default** (Monitor Only) and never performs model inference
 unless benchmarking is explicitly enabled and authorized. Live inference
@@ -109,6 +109,7 @@ QT platform for GUI tests):
 | test_service | service bounded loop, heartbeat, SIGUSR1 trigger, fake notifier, settings validation |
 | test_cli | backup create/list/verify/prune, status JSON shape, parser dispatch |
 | test_gui | offscreen MainWindow, all 10 workspaces render, theme toggle, screenshot capture |
+| test_gui_regression | populated catalog (13 models) and activity tables, all workspaces light + dark, navigation, refresh, filtering, selection, theme switching, GUI/service version compatibility |
 
 No test touches `~/.codex`, starts a real `codex app-server`, or invokes inference.
 
@@ -209,10 +210,34 @@ epoch-int display bug was found during capture and fixed.
   and widening the subagent name column; the Usage Intelligence chart padding and
   minimum height were tightened to eliminate unnecessary whitespace. All ten
   workspaces verified in light and dark modes on the real Wayland desktop session.
-* **Configuration defaults:** monitoring interval is now 30 minutes and catalog
-  freshness limit is 60 minutes. Monitor Only remains the default until
-  qualification is complete; GPT-6.2 Sol / medium remains the primary default;
-  autonomous role optimization remains off without sufficient measured evidence.
+* **Configuration defaults:** v1.0.2 proposed 30/60; reconciled in v1.0.3 to the
+  effective settings (60-minute monitoring interval, 1440-minute catalog
+  freshness limit) so defaults match effective settings and intentional user
+  settings are preserved. Monitor Only remains the default until qualification is
+  complete; GPT-6.2 Sol / medium remains the primary default; autonomous role
+  optimization remains off without sufficient measured evidence.
+
+## 11.6 Corrections in v1.0.3
+
+* **Runtime exception fixed:** `NameError: name 'colors' is not defined` in the
+  catalog and activity `_apply_filter` methods (a `refresh()`-local variable was
+  referenced from a separate method). Model Catalog and Activity Log now populate
+  with real data.
+* **Semantic status colors:** available/compatible models no longer render as
+  errors (case-sensitive status comparison fixed in updates.py).
+* **Usage Intelligence chart:** empty banner populated with a measured summary;
+  vertical-axis label clipping fixed (wider left margin); excessive vertical
+  whitespace reduced; chart labels readable; measured data preserved.
+* **Truncated table headings/names/filenames:** column-header tooltips added so
+  truncated text remains readable; appropriate sizing retained.
+* **Monitoring defaults reconciled:** 60-minute interval and 1440-minute freshness
+  (matching effective settings); Monitor Only retained; user settings preserved.
+* **Refresh failures logged:** GUI workspace refresh failures are now recorded in
+  the redacted activity log and reflected in error indicators.
+* **Regression tests:** `tests/test_gui_regression.py` covers populated catalog
+  and activity tables, all ten workspaces in light and dark modes, navigation,
+  refresh, filtering, selection, theme switching, and GUI/service version
+  compatibility.
 
 ---
 

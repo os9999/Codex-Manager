@@ -42,7 +42,7 @@ class UsageBarChart(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         width, height = self.width(), self.height()
-        left, right, top, bottom = 42.0, 6.0, 10.0, 26.0
+        left, right, top, bottom = 60.0, 6.0, 10.0, 26.0
         plot = QRectF(left, top, max(10.0, width - left - right), max(10.0, height - top - bottom))
         muted = QColor(self._colors["muted"])
         faint = QColor(self._colors["faint"])
@@ -66,7 +66,7 @@ class UsageBarChart(QWidget):
             painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
             painter.setPen(faint)
             value = max_tokens * frac
-            painter.drawText(QRectF(0, y - 8, left - 8, 16), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, compact_number(value))
+            painter.drawText(QRectF(0, y - 9, left - 6, 16), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, compact_number(value))
         n = len(self._data)
         slot = plot.width() / max(1, n)
         bar_width = max(3.0, min(26.0, slot * 0.62))

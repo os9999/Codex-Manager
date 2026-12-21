@@ -144,8 +144,7 @@ class UpdatesPage(BasePage):
                     target.relative_path,
                     target.model or "Inherited",
                     effort_label(target.reasoning_effort),
-                    (status.replace("_", " ").capitalize(), tone_color(
-                        "good" if status in ("Available",) else ("warn" if status in ("Deprecated", "Hidden") else "bad"), self.colors)),
+                    (status.replace("_", " ").capitalize(), tone_color(tone, self.colors)),
                     note,
                 ]
             )

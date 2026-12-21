@@ -103,12 +103,15 @@ class ServiceSettingsTests(unittest.TestCase):
             bad.validate()
 
     def test_qualification_defaults(self) -> None:
-        # Requirement 6: 30-minute monitoring interval, 60-minute catalog
-        # freshness limit, Monitor Only retained, no autonomous role optimization.
+        # Requirement 7: effective settings are 60-minute monitoring interval and
+        # 1,440-minute (24-hour) catalog freshness limit. Defaults match the
+        # effective settings; intentional user settings are preserved (loaded from
+        # the settings DB, which takes precedence over code defaults). Monitor Only
+        # is retained and autonomous role optimization is off without evidence.
         s = AppSettings()
         self.assertEqual(s.mode, "monitor_only")
-        self.assertEqual(s.monitor_interval_minutes, 30)
-        self.assertEqual(s.catalog_freshness_minutes, 60)
+        self.assertEqual(s.monitor_interval_minutes, 60)
+        self.assertEqual(s.catalog_freshness_minutes, 1440)
         self.assertFalse(s.adaptive_auto_apply)
 
 

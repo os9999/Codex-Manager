@@ -351,8 +351,21 @@ class MainWindow(QMainWindow):
         try:
             self.current_page.refresh()
         except Exception as exc:
+            error_text = safe_error(exc)
             LOGGER.exception("Workspace refresh failed")
-            self.toast(f"Could not refresh workspace: {safe_error(exc)}", "bad")
+            self.toast(f"Could not refresh workspace: {error_text}", "bad")
+            try:
+                page_key = self.current_page.TITLE if hasattr(self.current_page, "TITLE") else self.stack.currentWidget().objectName() or "workspace"
+            except Exception:
+                page_key = "workspace"
+            self.engine.db.add_event(
+                "warning",
+                "gui",
+                "Workspace refresh failed",
+                f"{page_key}: {error_text}",
+                {"workspace": page_key, "error": error_text[:500]},
+                actor="user",
+            )
 
     def refresh_chrome(self) -> None:
         try:

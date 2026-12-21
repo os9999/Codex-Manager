@@ -168,7 +168,7 @@ class ModelCatalogPage(BasePage):
         rows: list[list[Any]] = []
         for model in filtered:
             status, tone = model_status(model)
-            status_color = tone_color(tone, colors)
+            status_color = tone_color(tone, self.colors)
             levels = ", ".join(model.get("reasoning_levels") or []) or "—"
             modalities = ", ".join(model.get("input_modalities") or []) or "—"
             upgrade = model.get("upgrade") or "—"

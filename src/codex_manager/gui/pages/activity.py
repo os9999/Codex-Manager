@@ -162,7 +162,7 @@ class ActivityPage(BasePage):
             rows.append(
                 [
                     format_datetime(event.get("ts")),
-                    (level.capitalize(), tone_color(LEVEL_TONE.get(level, "neutral"), colors)),
+                    (level.capitalize(), tone_color(LEVEL_TONE.get(level, "neutral"), self.colors)),
                     str(event.get("category") or "").replace("_", " ").capitalize(),
                     event.get("title") or "",
                     detail or "—",

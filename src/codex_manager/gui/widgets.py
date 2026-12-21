@@ -220,10 +220,50 @@ class SearchField(QLineEdit):
 
 
 class StyledTable(QTableWidget):
+    _HEADER_TOOLTIPS = {
+        "Model ID": "Model identifier returned by the Codex model/list endpoint.",
+        "Display name": "Human-readable model name returned by Codex.",
+        "Status": "Availability status derived from live catalog metadata.",
+        "Default effort": "Default reasoning effort reported by Codex.",
+        "Supported reasoning": "Reasoning-effort levels supported by the model.",
+        "Modalities": "Input modalities supported by the model.",
+        "Official upgrade": "Official upgrade target model, if any.",
+        "Service tiers": "Service tiers the model is available on.",
+        "Subagent": "Custom subagent name from agents/*.toml.",
+        "Model": "Assigned model for the target.",
+        "Reasoning": "Assigned reasoning effort for the target.",
+        "Verbosity": "Assigned verbosity for the target.",
+        "Role category": "Inferred role category for the target.",
+        "Description": "Subagent description (truncated for display).",
+        "Instructions": "Size of developer_instructions (content is never displayed).",
+        "File": "Managed config file path.",
+        "Status": "Parse or availability status.",
+        "Backup ID": "Verified backup identifier.",
+        "Created": "Backup or transaction creation timestamp.",
+        "Files": "Number of files in the backup or transaction plan.",
+        "Size": "Total backup size in bytes.",
+        "Reason": "Backup reason or transaction reason.",
+        "Time": "Event timestamp.",
+        "Level": "Event severity level.",
+        "Category": "Event category.",
+        "Title": "Event title.",
+        "Detail": "Event detail.",
+        "Actor": "Event actor (user/system/service).",
+        "Target": "Configuration target name.",
+        "Type": "Target type (base, profile, agent, subagent default).",
+        "Catalog note": "Catalog-derived note for the target.",
+        "Catalog status": "Catalog availability status for the model.",
+        "Retirement": "Reported retirement date for deprecated models.",
+        "Priority": "Recommendation priority.",
+        "Current → Proposed": "Current value and proposed replacement.",
+        "Risk": "Estimated risk level of the change.",
+    }
+
     def __init__(self, columns: list[str], parent: QWidget | None = None, *, multi: bool = False):
         super().__init__(0, len(columns), parent)
         self._columns = columns
         self.setHorizontalHeaderLabels(columns)
+        self._apply_header_tooltips()
         self.verticalHeader().setVisible(False)
         self.verticalHeader().setDefaultSectionSize(38)
         self.setShowGrid(False)
@@ -243,10 +283,19 @@ class StyledTable(QTableWidget):
         self.setMinimumHeight(160)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
+    def _apply_header_tooltips(self) -> None:
+        for index, name in enumerate(self._columns):
+            tip = self._HEADER_TOOLTIPS.get(name)
+            if tip:
+                item = self.horizontalHeaderItem(index)
+                if item is not None:
+                    item.setToolTip(tip)
+
     def set_columns(self, columns: list[str]) -> None:
         self._columns = columns
         self.setColumnCount(len(columns))
         self.setHorizontalHeaderLabels(columns)
+        self._apply_header_tooltips()
 
     def set_rows(self, rows: list[list[Any]], *, stretch_col: int | None = None, widths: dict[int, int] | None = None) -> None:
         """Populate rows.  Cell values may be str or (str, foreground_hex, tooltip)."""
