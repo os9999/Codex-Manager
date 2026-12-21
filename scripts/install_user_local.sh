@@ -108,7 +108,17 @@ cp -a "$SRC_TREE" "$NEW_PREFIX/lib/src"
 if [ -f "$TMP/extract/usr/lib/codex-manager/README.md" ]; then
   cp -a "$TMP/extract/usr/lib/codex-manager/README.md" "$NEW_PREFIX/lib/README.md"
 fi
-ln -s "$CHOSEN" "$NEW_PREFIX/runtime-python"
+cat > "$NEW_PREFIX/runtime-python" <<EOF
+#!/bin/sh
+# Codex Manager runtime Python wrapper.
+# Executes the real Python interpreter selected at install time directly so
+# that CPython's sys.argv[0] resolves inside the virtual environment and its
+# pyvenv.cfg is honored.  A symlink here would make CPython resolve the
+# interpreter to /usr/bin/python3 (outside the venv), deactivating the venv
+# and hiding PySide6 from the GUI.
+exec $CHOSEN "\$@"
+EOF
+chmod 0755 "$NEW_PREFIX/runtime-python"
 VERSION="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$NEW_PREFIX/lib/src/codex_manager/__init__.py")"
 DEB_SHA="$(sha256sum "$DEB" | cut -d' ' -f1)"
 cat > "$NEW_PREFIX/install.json" <<EOF
